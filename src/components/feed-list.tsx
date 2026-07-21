@@ -7,7 +7,8 @@ import type { Request } from "@/lib/types";
 import { RequestCard } from "@/components/request-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/select";
-import { CATEGORIES, CITIES } from "@/lib/constants";
+import { CATEGORY_KEYS, CITY_KEYS_BY_COUNTRY, fmt } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Лента открытых заявок с фильтрами и realtime-обновлением. */
 export function FeedList({
@@ -17,6 +18,7 @@ export function FeedList({
   initial: Request[];
   currentUserId: string;
 }) {
+  const { country, dict } = useI18n();
   const [requests, setRequests] = useState<Request[]>(initial);
   const [category, setCategory] = useState("");
   const [city, setCity] = useState("");
@@ -73,10 +75,10 @@ export function FeedList({
           onChange={(e) => setCategory(e.target.value)}
           className="w-auto"
         >
-          <option value="">Все категории</option>
-          {CATEGORIES.map((c) => (
+          <option value="">{dict.feed.allCategories}</option>
+          {CATEGORY_KEYS.map((c) => (
             <option key={c} value={c}>
-              {c}
+              {dict.categories[c]}
             </option>
           ))}
         </Select>
@@ -85,23 +87,23 @@ export function FeedList({
           onChange={(e) => setCity(e.target.value)}
           className="w-auto"
         >
-          <option value="">Все города</option>
-          {CITIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
+          <option value="">{dict.feed.allCities}</option>
+          {CITY_KEYS_BY_COUNTRY[country].map((key) => (
+            <option key={key} value={key}>
+              {dict.cities[key as keyof typeof dict.cities]}
             </option>
           ))}
         </Select>
-        <span className="ml-auto self-center text-sm text-muted-foreground">
-          Найдено: {filtered.length}
+        <span className="ms-auto self-center text-sm text-muted-foreground">
+          {fmt(dict.feed.found, { count: filtered.length })}
         </span>
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="Открытых заявок нет"
-          description="Новые заявки появятся здесь автоматически — страницу обновлять не нужно."
+          title={dict.feed.emptyTitle}
+          description={dict.feed.emptyDesc}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">

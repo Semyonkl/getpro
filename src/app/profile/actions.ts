@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { onboardingSchema } from "@/lib/validation";
+import { getI18n } from "@/lib/i18n/server";
 
 export type ProfileState = { error?: string; success?: boolean };
 
@@ -17,7 +18,8 @@ export async function saveProfile(
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const parsed = onboardingSchema.safeParse({
+  const { dict } = await getI18n();
+  const parsed = onboardingSchema(dict.validation).safeParse({
     role: formData.get("role"),
     full_name: formData.get("full_name"),
     city: formData.get("city") || undefined,
@@ -26,7 +28,7 @@ export async function saveProfile(
     professions: formData.getAll("professions").filter(Boolean),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Проверьте данные" };
+    return { error: parsed.error.issues[0]?.message ?? dict.validation.checkData };
   }
 
   const { role, full_name, city, phone, bio, professions } = parsed.data;

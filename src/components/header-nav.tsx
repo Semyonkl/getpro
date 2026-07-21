@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Навигация в шапке. Ссылки зависят от роли пользователя. */
 export function HeaderNav({
@@ -13,19 +14,20 @@ export function HeaderNav({
   isSpecialist: boolean;
 }) {
   const pathname = usePathname();
+  const { dict } = useI18n();
 
   const links: { href: string; label: string }[] = [
-    { href: "/dashboard", label: "Обзор" },
+    { href: "/dashboard", label: dict.nav.dashboard },
   ];
   if (isClient) {
-    links.push({ href: "/requests", label: "Мои заявки" });
+    links.push({ href: "/requests", label: dict.nav.myRequests });
   }
   if (isSpecialist) {
-    links.push({ href: "/feed", label: "Лента заявок" });
-    links.push({ href: "/offers", label: "Мои предложения" });
+    links.push({ href: "/feed", label: dict.nav.feed });
+    links.push({ href: "/offers", label: dict.nav.offers });
   }
-  links.push({ href: "/orders", label: "Заказы" });
-  links.push({ href: "/specialists", label: "Специалисты" });
+  links.push({ href: "/orders", label: dict.nav.orders });
+  links.push({ href: "/specialists", label: dict.nav.specialists });
 
   return (
     <nav className="hidden items-center gap-1 md:flex">

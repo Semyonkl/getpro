@@ -4,19 +4,14 @@ import { useActionState, useState } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import type { ProfileState } from "@/app/profile/actions";
 import type { Profile, UserRole } from "@/lib/types";
-import { CATEGORIES, CITIES } from "@/lib/constants";
+import { CATEGORY_KEYS, CITY_KEYS_BY_COUNTRY } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-
-const ROLE_OPTIONS: { value: UserRole; title: string; desc: string }[] = [
-  { value: "client", title: "Заказчик", desc: "Хочу найти специалиста" },
-  { value: "specialist", title: "Специалист", desc: "Хочу выполнять заказы" },
-  { value: "both", title: "И то, и другое", desc: "Обе роли сразу" },
-];
 
 export function ProfileForm({
   action,
@@ -27,6 +22,7 @@ export function ProfileForm({
   initial?: Partial<Profile>;
   submitLabel: string;
 }) {
+  const { country, dict } = useI18n();
   const [state, formAction, pending] = useActionState<ProfileState, FormData>(
     action,
     {}
@@ -34,11 +30,29 @@ export function ProfileForm({
   const [role, setRole] = useState<UserRole>(initial?.role ?? "client");
   const showProfessions = role === "specialist" || role === "both";
 
+  const ROLE_OPTIONS: { value: UserRole; title: string; desc: string }[] = [
+    {
+      value: "client",
+      title: dict.roleOptions.clientTitle,
+      desc: dict.roleOptions.clientDesc,
+    },
+    {
+      value: "specialist",
+      title: dict.roleOptions.specialistTitle,
+      desc: dict.roleOptions.specialistDesc,
+    },
+    {
+      value: "both",
+      title: dict.roleOptions.bothTitle,
+      desc: dict.roleOptions.bothDesc,
+    },
+  ];
+
   return (
     <form action={formAction} className="space-y-6">
       {/* Роль */}
       <div>
-        <Label>Ваша роль</Label>
+        <Label>{dict.roleOptions.title}</Label>
         <div className="grid gap-3 sm:grid-cols-3">
           {ROLE_OPTIONS.map((o) => (
             <label
@@ -67,7 +81,7 @@ export function ProfileForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="full_name">Имя</Label>
+          <Label htmlFor="full_name">{dict.profile.name}</Label>
           <Input
             id="full_name"
             name="full_name"
@@ -76,12 +90,12 @@ export function ProfileForm({
           />
         </div>
         <div>
-          <Label htmlFor="city">Город</Label>
+          <Label htmlFor="city">{dict.profile.city}</Label>
           <Select id="city" name="city" defaultValue={initial?.city ?? ""}>
-            <option value="">Не указан</option>
-            {CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
+            <option value="">{dict.profile.cityNone}</option>
+            {CITY_KEYS_BY_COUNTRY[country].map((key) => (
+              <option key={key} value={key}>
+                {dict.cities[key as keyof typeof dict.cities]}
               </option>
             ))}
           </Select>
@@ -89,12 +103,12 @@ export function ProfileForm({
       </div>
 
       <div>
-        <Label htmlFor="phone">Телефон</Label>
+        <Label htmlFor="phone">{dict.profile.phone}</Label>
         <Input
           id="phone"
           name="phone"
           type="tel"
-          placeholder="+7 999 123-45-67"
+          placeholder={dict.profile.phonePlaceholder}
           defaultValue={initial?.phone ?? ""}
         />
       </div>
@@ -102,18 +116,18 @@ export function ProfileForm({
       {showProfessions && (
         <div className="space-y-4 rounded-lg border border-border bg-muted/40 p-4">
           <div>
-            <Label htmlFor="bio">О себе (для специалиста)</Label>
+            <Label htmlFor="bio">{dict.profile.bio}</Label>
             <Textarea
               id="bio"
               name="bio"
-              placeholder="Опыт, специализация, что выполняете…"
+              placeholder={dict.profile.bioPlaceholder}
               defaultValue={initial?.bio ?? ""}
             />
           </div>
           <div>
-            <Label>Профессии</Label>
+            <Label>{dict.profile.professions}</Label>
             <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => {
+              {CATEGORY_KEYS.map((c) => {
                 const checked = initial?.professions?.includes(c);
                 return (
                   <label
@@ -127,7 +141,7 @@ export function ProfileForm({
                       defaultChecked={checked}
                       className="h-3.5 w-3.5 accent-[var(--color-primary)]"
                     />
-                    {c}
+                    {dict.categories[c]}
                   </label>
                 );
               })}
@@ -143,12 +157,12 @@ export function ProfileForm({
       )}
       {state.success && (
         <p className="flex items-center gap-2 text-sm text-success">
-          <CheckCircle2 className="h-4 w-4" /> Профиль сохранён
+          <CheckCircle2 className="h-4 w-4" /> {dict.profile.saved}
         </p>
       )}
 
       <Button type="submit" disabled={pending}>
-        {pending ? "Сохраняем…" : submitLabel}
+        {pending ? dict.common.saving : submitLabel}
       </Button>
     </form>
   );

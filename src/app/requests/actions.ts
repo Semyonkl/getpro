@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requestSchema } from "@/lib/validation";
+import { getI18n } from "@/lib/i18n/server";
 
 export type RequestState = { error?: string };
 
@@ -17,7 +18,8 @@ export async function createRequest(
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const parsed = requestSchema.safeParse({
+  const { dict } = await getI18n();
+  const parsed = requestSchema(dict.validation).safeParse({
     title: formData.get("title"),
     description: formData.get("description"),
     category: formData.get("category"),
@@ -28,7 +30,7 @@ export async function createRequest(
     budget_hint: formData.get("budget_hint") || undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Проверьте данные" };
+    return { error: parsed.error.issues[0]?.message ?? dict.validation.checkData };
   }
 
   const d = parsed.data;

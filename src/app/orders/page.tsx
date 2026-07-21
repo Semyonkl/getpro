@@ -11,8 +11,9 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Avatar } from "@/components/ui/avatar";
 import { RatingStars } from "@/components/ui/rating-stars";
-import { ORDER_STATUS_LABELS } from "@/lib/constants";
-import { formatPrice } from "@/lib/utils";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { formatPrice } from "@/lib/i18n/format";
 import { formatDate } from "@/lib/dates";
 
 type OrderRow = Order & {
@@ -29,6 +30,7 @@ export default async function OrdersPage({
 }) {
   const { error, created } = await searchParams;
   const profile = await requireProfile();
+  const { locale, country, dict } = await getI18n();
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -43,12 +45,11 @@ export default async function OrdersPage({
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="mb-6 text-3xl font-bold">Заказы</h1>
+      <h1 className="mb-6 text-3xl font-bold">{dict.orders.title}</h1>
 
       {created && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success">
-          <CheckCircle2 className="h-4 w-4" /> Заказ создан! Специалист получит
-          уведомление.
+          <CheckCircle2 className="h-4 w-4" /> {dict.orders.created}
         </div>
       )}
       {error && (
@@ -60,8 +61,8 @@ export default async function OrdersPage({
       {orders.length === 0 ? (
         <EmptyState
           icon={Package}
-          title="Заказов пока нет"
-          description="Когда вы примете предложение (или ваше предложение примут), заказ появится здесь."
+          title={dict.orders.emptyTitle}
+          description={dict.orders.emptyDesc}
         />
       ) : (
         <div className="space-y-4">
@@ -82,14 +83,18 @@ export default async function OrdersPage({
                           {o.request.title}
                         </Link>
                       ) : (
-                        <span className="font-semibold">Заказ</span>
+                        <span className="font-semibold">
+                          {dict.orders.orderFallback}
+                        </span>
                       )}
                       <p className="text-xs text-muted-foreground">
-                        Создан {formatDate(o.created_at)}
+                        {fmt(dict.orders.createdAt, {
+                          date: formatDate(o.created_at, locale),
+                        })}
                       </p>
                     </div>
                     <Badge tone={statusTone(o.status)}>
-                      {ORDER_STATUS_LABELS[o.status]}
+                      {dict.statuses.order[o.status]}
                     </Badge>
                   </div>
 
@@ -102,16 +107,18 @@ export default async function OrdersPage({
                       />
                       <div>
                         <div className="text-xs text-muted-foreground">
-                          {asClient ? "Специалист" : "Заказчик"}
+                          {asClient
+                            ? dict.orders.counterpartySpecialist
+                            : dict.orders.counterpartyClient}
                         </div>
                         <div className="font-medium">
                           {counterparty?.full_name ?? "—"}
                         </div>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-end">
                       <div className="text-lg font-bold">
-                        {formatPrice(o.agreed_price)}
+                        {formatPrice(o.agreed_price, country, locale)}
                       </div>
                     </div>
                   </div>
@@ -121,7 +128,8 @@ export default async function OrdersPage({
                     <form action={completeOrder}>
                       <input type="hidden" name="order_id" value={o.id} />
                       <Button size="sm" variant="outline">
-                        <CheckCircle2 className="h-4 w-4" /> Работа выполнена
+                        <CheckCircle2 className="h-4 w-4" />{" "}
+                        {dict.orders.markCompleted}
                       </Button>
                     </form>
                   )}
@@ -133,7 +141,7 @@ export default async function OrdersPage({
                     o.specialist && (
                       <div className="rounded-lg border border-border p-3">
                         <p className="mb-2 text-sm font-medium">
-                          Оцените работу специалиста
+                          {dict.orders.rateSpecialist}
                         </p>
                         <ReviewForm
                           orderId={o.id}

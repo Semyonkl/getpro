@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { EmptyState } from "@/components/ui/empty-state";
+import { getI18n } from "@/lib/i18n/server";
+import { categoryLabel } from "@/lib/i18n/format";
 
 export default async function SpecialistsPage({
   searchParams,
@@ -15,6 +17,7 @@ export default async function SpecialistsPage({
 }) {
   const { category } = await searchParams;
   const supabase = await createClient();
+  const { dict } = await getI18n();
 
   let query = supabase
     .from("profiles")
@@ -33,17 +36,15 @@ export default async function SpecialistsPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold">Специалисты</h1>
-        <p className="mt-1 text-muted-foreground">
-          Проверенные исполнители с рейтингом и отзывами.
-        </p>
+        <h1 className="text-3xl font-bold">{dict.specialists.title}</h1>
+        <p className="mt-1 text-muted-foreground">{dict.specialists.lead}</p>
       </div>
 
       {specialists.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="Специалистов пока нет"
-          description="Будьте первым — зарегистрируйтесь как специалист."
+          title={dict.specialists.emptyTitle}
+          description={dict.specialists.emptyDesc}
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -72,7 +73,7 @@ export default async function SpecialistsPage({
                     <div className="flex flex-wrap gap-1.5">
                       {s.professions.slice(0, 4).map((p) => (
                         <Badge key={p} tone="muted">
-                          {p}
+                          {categoryLabel(dict, p)}
                         </Badge>
                       ))}
                     </div>

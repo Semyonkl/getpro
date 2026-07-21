@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useI18n } from "@/lib/i18n/provider";
 
 export default function RegisterPage() {
+  const { dict } = useI18n();
   const [state, formAction, pending] = useActionState<AuthState, FormData>(
     signUp,
     {}
@@ -19,20 +21,20 @@ export default function RegisterPage() {
     <div className="mx-auto flex max-w-md flex-col px-4 py-16">
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Регистрация в GetPro</CardTitle>
+          <CardTitle className="text-2xl">{dict.auth.registerTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <form action={formAction} className="space-y-4">
             <div>
-              <Label htmlFor="full_name">Как вас зовут</Label>
+              <Label htmlFor="full_name">{dict.auth.name}</Label>
               <Input id="full_name" name="full_name" required autoFocus />
             </div>
             <div>
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{dict.auth.email}</Label>
               <Input id="email" name="email" type="email" required />
             </div>
             <div>
-              <Label htmlFor="password">Пароль</Label>
+              <Label htmlFor="password">{dict.auth.password}</Label>
               <Input
                 id="password"
                 name="password"
@@ -41,7 +43,7 @@ export default function RegisterPage() {
                 minLength={6}
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Минимум 6 символов
+                {dict.auth.minPassword}
               </p>
             </div>
             {state.error && (
@@ -50,13 +52,13 @@ export default function RegisterPage() {
               </p>
             )}
             <Button type="submit" className="w-full" disabled={pending}>
-              {pending ? "Создаём аккаунт…" : "Зарегистрироваться"}
+              {pending ? dict.auth.creatingAccount : dict.auth.register}
             </Button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            Уже есть аккаунт?{" "}
+            {dict.auth.haveAccount}{" "}
             <Link href="/login" className="font-medium text-primary hover:underline">
-              Войти
+              {dict.auth.goLogin}
             </Link>
           </p>
         </CardContent>

@@ -3,6 +3,9 @@
 import { useActionState } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { createOffer, type OfferState } from "@/app/offers/actions";
+import { fmt } from "@/lib/i18n/config";
+import { currencySymbol } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 /** Форма подачи предложения специалистом. */
 export function OfferForm({ requestId }: { requestId: string }) {
+  const { locale, country, dict } = useI18n();
   const [state, formAction, pending] = useActionState<OfferState, FormData>(
     createOffer,
     {}
@@ -19,7 +23,7 @@ export function OfferForm({ requestId }: { requestId: string }) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 p-4 text-sm text-success">
         <CheckCircle2 className="h-5 w-5" />
-        Ваше предложение отправлено! Заказчик увидит его сразу.
+        {dict.offerForm.success}
       </div>
     );
   }
@@ -29,7 +33,11 @@ export function OfferForm({ requestId }: { requestId: string }) {
       <input type="hidden" name="request_id" value={requestId} />
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="price">Ваша цена, ₽</Label>
+          <Label htmlFor="price">
+            {fmt(dict.offerForm.price, {
+              currency: currencySymbol(country, locale),
+            })}
+          </Label>
           <Input
             id="price"
             name="price"
@@ -40,7 +48,7 @@ export function OfferForm({ requestId }: { requestId: string }) {
           />
         </div>
         <div>
-          <Label htmlFor="valid_until">Предложение действует до</Label>
+          <Label htmlFor="valid_until">{dict.offerForm.validUntil}</Label>
           <Input
             id="valid_until"
             name="valid_until"
@@ -50,11 +58,11 @@ export function OfferForm({ requestId }: { requestId: string }) {
         </div>
       </div>
       <div>
-        <Label htmlFor="message">Комментарий (необязательно)</Label>
+        <Label htmlFor="message">{dict.offerForm.message}</Label>
         <Textarea
           id="message"
           name="message"
-          placeholder="Когда можете приступить, что входит в цену…"
+          placeholder={dict.offerForm.messagePlaceholder}
         />
       </div>
       {state.error && (
@@ -63,7 +71,7 @@ export function OfferForm({ requestId }: { requestId: string }) {
         </p>
       )}
       <Button type="submit" disabled={pending}>
-        {pending ? "Отправляем…" : "Отправить предложение"}
+        {pending ? dict.offerForm.sending : dict.offerForm.submit}
       </Button>
     </form>
   );

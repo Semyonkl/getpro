@@ -5,11 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { RequestCard } from "@/components/request-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
+import { getI18n } from "@/lib/i18n/server";
 import type { Request } from "@/lib/types";
 
 type RequestRow = Request & { offers: { count: number }[] };
 
 export default async function MyRequestsPage() {
+  const { dict } = await getI18n();
   const profile = await requireProfile();
   const supabase = await createClient();
 
@@ -24,10 +26,10 @@ export default async function MyRequestsPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Мои заявки</h1>
+        <h1 className="text-3xl font-bold">{dict.requests.myTitle}</h1>
         <Link href="/requests/new">
           <Button>
-            <Plus className="h-4 w-4" /> Новая заявка
+            <Plus className="h-4 w-4" /> {dict.requests.newRequest}
           </Button>
         </Link>
       </div>
@@ -35,12 +37,12 @@ export default async function MyRequestsPage() {
       {requests.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
-          title="У вас пока нет заявок"
-          description="Создайте первую заявку — и специалисты пришлют вам предложения."
+          title={dict.requests.emptyTitle}
+          description={dict.requests.emptyDesc}
           action={
             <Link href="/requests/new">
               <Button>
-                <Plus className="h-4 w-4" /> Создать заявку
+                <Plus className="h-4 w-4" /> {dict.requests.createRequest}
               </Button>
             </Link>
           }

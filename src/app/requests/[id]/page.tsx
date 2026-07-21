@@ -16,8 +16,9 @@ import { OfferForm } from "@/components/offer-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge, statusTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { REQUEST_STATUS_LABELS, OFFER_STATUS_LABELS } from "@/lib/constants";
-import { formatPrice } from "@/lib/utils";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { formatPrice, categoryLabel, cityLabel } from "@/lib/i18n/format";
 import { formatTimeWindow, formatDateTime, fromNow } from "@/lib/dates";
 
 export default async function RequestDetailPage({
@@ -29,6 +30,7 @@ export default async function RequestDetailPage({
 }) {
   const { id } = await params;
   const { error } = await searchParams;
+  const { locale, country, dict } = await getI18n();
   const profile = await requireProfile();
   const supabase = await createClient();
 
@@ -69,7 +71,7 @@ export default async function RequestDetailPage({
         href={isOwner ? "/requests" : "/feed"}
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Назад
+        <ArrowLeft className="h-4 w-4" /> {dict.common.back}
       </Link>
 
       {error && (
@@ -83,11 +85,11 @@ export default async function RequestDetailPage({
         <CardHeader>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <Badge tone="primary">{req.category}</Badge>
+              <Badge tone="primary">{categoryLabel(dict, req.category)}</Badge>
               <CardTitle className="mt-2 text-2xl">{req.title}</CardTitle>
             </div>
             <Badge tone={statusTone(req.status)}>
-              {REQUEST_STATUS_LABELS[req.status]}
+              {dict.statuses.request[req.status]}
             </Badge>
           </div>
         </CardHeader>
@@ -98,29 +100,38 @@ export default async function RequestDetailPage({
           <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
             {req.city && (
               <span className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4" /> {req.city}
+                <MapPin className="h-4 w-4" /> {cityLabel(dict, req.city)}
                 {req.address_hint ? `, ${req.address_hint}` : ""}
               </span>
             )}
             <span className="inline-flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              {formatTimeWindow(req.desired_time_from, req.desired_time_to)}
+              {formatTimeWindow(
+                req.desired_time_from,
+                req.desired_time_to,
+                locale,
+                dict
+              )}
             </span>
             {req.budget_hint != null && (
               <span className="inline-flex items-center gap-2">
-                <Wallet className="h-4 w-4" /> Ориентир:{" "}
-                {formatPrice(req.budget_hint)}
+                <Wallet className="h-4 w-4" />{" "}
+                {fmt(dict.requests.budgetEstimate, {
+                  price: formatPrice(req.budget_hint, country, locale),
+                })}
               </span>
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            Опубликовано {fromNow(req.created_at)}
+            {fmt(dict.requests.publishedAgo, {
+              ago: fromNow(req.created_at, locale),
+            })}
           </p>
 
           {orderData && (
             <Link href="/orders">
               <Button variant="outline" size="sm">
-                <Package className="h-4 w-4" /> Перейти к заказу
+                <Package className="h-4 w-4" /> {dict.requests.goToOrder}
               </Button>
             </Link>
           )}
@@ -130,16 +141,16 @@ export default async function RequestDetailPage({
       {/* Блок для специалиста */}
       {!isOwner && isSpecialist && (
         <div className="mt-8">
-          <h2 className="mb-3 text-xl font-bold">Ваше предложение</h2>
+          <h2 className="mb-3 text-xl font-bold">{dict.requests.yourOffer}</h2>
           {myOffer ? (
             <Card>
               <CardContent className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-2xl font-bold">
-                    {formatPrice(myOffer.price)}
+                    {formatPrice(myOffer.price, country, locale)}
                   </span>
                   <Badge tone={statusTone(myOffer.status)}>
-                    {OFFER_STATUS_LABELS[myOffer.status]}
+                    {dict.statuses.offer[myOffer.status]}
                   </Badge>
                 </div>
                 {myOffer.message && (
@@ -148,7 +159,9 @@ export default async function RequestDetailPage({
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Действует до {formatDateTime(myOffer.valid_until)}
+                  {fmt(dict.requests.validUntil, {
+                    date: formatDateTime(myOffer.valid_until, locale),
+                  })}
                 </p>
               </CardContent>
             </Card>
@@ -160,7 +173,7 @@ export default async function RequestDetailPage({
             </Card>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Заявка больше не принимает предложения.
+              {dict.requests.notAcceptingOffers}
             </p>
           )}
         </div>
@@ -170,7 +183,7 @@ export default async function RequestDetailPage({
       {isOwner && (
         <div className="mt-8">
           <h2 className="mb-3 text-xl font-bold">
-            Предложения специалистов
+            {dict.requests.offersTitle}
           </h2>
           <OffersList
             requestId={req.id}

@@ -12,8 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { EmptyState } from "@/components/ui/empty-state";
-import { OFFER_STATUS_LABELS } from "@/lib/constants";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/i18n/format";
+import { fmt } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import { formatDateTime, isExpired } from "@/lib/dates";
 
 /**
@@ -29,6 +30,7 @@ export function OffersList({
   requestOpen: boolean;
   initial: OfferWithSpecialist[];
 }) {
+  const { locale, country, dict } = useI18n();
   const [offers, setOffers] = useState<OfferWithSpecialist[]>(initial);
 
   useEffect(() => {
@@ -90,8 +92,8 @@ export function OffersList({
     return (
       <EmptyState
         icon={MessageSquare}
-        title="Предложений пока нет"
-        description="Как только специалист откликнется, предложение появится здесь автоматически."
+        title={dict.offersList.emptyTitle}
+        description={dict.offersList.emptyDesc}
       />
     );
   }
@@ -124,12 +126,14 @@ export function OffersList({
                     />
                   </div>
                 </Link>
-                <div className="text-right">
+                <div className="text-end">
                   <div className="text-2xl font-bold">
-                    {formatPrice(offer.price)}
+                    {formatPrice(offer.price, country, locale)}
                   </div>
                   <Badge tone={expired ? "muted" : statusTone(offer.status)}>
-                    {expired ? "Истекло" : OFFER_STATUS_LABELS[offer.status]}
+                    {expired
+                      ? dict.statuses.offer.expired
+                      : dict.statuses.offer[offer.status]}
                   </Badge>
                 </div>
               </div>
@@ -140,8 +144,10 @@ export function OffersList({
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="h-3.5 w-3.5" /> действует до{" "}
-                  {formatDateTime(offer.valid_until)}
+                  <Clock className="h-3.5 w-3.5" />{" "}
+                  {fmt(dict.offersList.validUntil, {
+                    date: formatDateTime(offer.valid_until, locale),
+                  })}
                 </span>
                 {canAccept && (
                   <form action={acceptOffer}>
@@ -152,13 +158,13 @@ export function OffersList({
                       value={requestId}
                     />
                     <Button size="sm">
-                      <CheckCircle2 className="h-4 w-4" /> Выбрать это
-                      предложение
+                      <CheckCircle2 className="h-4 w-4" />{" "}
+                      {dict.offersList.accept}
                     </Button>
                   </form>
                 )}
                 {offer.status === "accepted" && (
-                  <Badge tone="success">Вы выбрали этого специалиста</Badge>
+                  <Badge tone="success">{dict.offersList.chosen}</Badge>
                 )}
               </div>
             </CardContent>

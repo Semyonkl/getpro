@@ -9,6 +9,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { EmptyState } from "@/components/ui/empty-state";
 import { formatDate } from "@/lib/dates";
+import { getI18n } from "@/lib/i18n/server";
+import { categoryLabel, cityLabel } from "@/lib/i18n/format";
 
 export default async function SpecialistProfilePage({
   params,
@@ -17,6 +19,7 @@ export default async function SpecialistProfilePage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
+  const { locale, dict } = await getI18n();
 
   const { data } = await supabase
     .from("profiles")
@@ -41,7 +44,7 @@ export default async function SpecialistProfilePage({
         href="/specialists"
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-4 w-4" /> Все специалисты
+        <ArrowLeft className="h-4 w-4" /> {dict.specialists.backAll}
       </Link>
 
       <Card>
@@ -63,7 +66,8 @@ export default async function SpecialistProfilePage({
               <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground sm:justify-start">
                 {specialist.city && (
                   <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-4 w-4" /> {specialist.city}
+                    <MapPin className="h-4 w-4" />{" "}
+                    {cityLabel(dict, specialist.city)}
                   </span>
                 )}
                 {specialist.phone && (
@@ -85,7 +89,7 @@ export default async function SpecialistProfilePage({
             <div className="mt-4 flex flex-wrap gap-2">
               {specialist.professions.map((p) => (
                 <Badge key={p} tone="primary">
-                  {p}
+                  {categoryLabel(dict, p)}
                 </Badge>
               ))}
             </div>
@@ -95,13 +99,14 @@ export default async function SpecialistProfilePage({
 
       <div className="mt-8">
         <h2 className="mb-3 text-xl font-bold">
-          Отзывы {reviews.length > 0 && `(${reviews.length})`}
+          {dict.specialists.reviewsTitle}{" "}
+          {reviews.length > 0 && `(${reviews.length})`}
         </h2>
         {reviews.length === 0 ? (
           <EmptyState
             icon={MessageSquare}
-            title="Отзывов пока нет"
-            description="Отзывы появятся после выполненных заказов."
+            title={dict.specialists.reviewsEmptyTitle}
+            description={dict.specialists.reviewsEmptyDesc}
           />
         ) : (
           <div className="space-y-3">
@@ -116,11 +121,12 @@ export default async function SpecialistProfilePage({
                         size={32}
                       />
                       <span className="text-sm font-medium">
-                        {r.author?.full_name ?? "Заказчик"}
+                        {r.author?.full_name ??
+                          dict.specialists.reviewAuthorFallback}
                       </span>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {formatDate(r.created_at)}
+                      {formatDate(r.created_at, locale)}
                     </span>
                   </div>
                   <RatingStars value={r.rating} />

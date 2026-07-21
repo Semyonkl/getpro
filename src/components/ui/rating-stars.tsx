@@ -1,5 +1,8 @@
+"use client";
+
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Отображение рейтинга звёздами (только чтение). */
 export function RatingStars({
@@ -13,6 +16,7 @@ export function RatingStars({
   size?: number;
   className?: string;
 }) {
+  const { dict } = useI18n();
   const rounded = Math.round(value);
   return (
     <div className={cn("inline-flex items-center gap-1", className)}>
@@ -37,7 +41,7 @@ export function RatingStars({
       )}
       {typeof count === "number" && (
         <span className="text-xs text-muted-foreground">
-          {count > 0 ? `(${count})` : "нет отзывов"}
+          {count > 0 ? `(${count})` : dict.common.noReviews}
         </span>
       )}
     </div>

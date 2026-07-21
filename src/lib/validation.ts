@@ -1,48 +1,58 @@
 import { z } from "zod";
-import { CATEGORIES } from "./constants";
+import { CATEGORY_KEYS } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
-export const loginSchema = z.object({
-  email: z.string().email("Введите корректный email"),
-  password: z.string().min(6, "Минимум 6 символов"),
-});
-export type LoginInput = z.infer<typeof loginSchema>;
+// Схемы строятся по языку пользователя: сообщения об ошибках берутся из словаря.
+type V = Dictionary["validation"];
 
-export const registerSchema = loginSchema.extend({
-  full_name: z.string().min(2, "Введите имя"),
-});
-export type RegisterInput = z.infer<typeof registerSchema>;
+export const loginSchema = (v: V) =>
+  z.object({
+    email: z.string().email(v.invalidEmail),
+    password: z.string().min(6, v.minPassword),
+  });
+export type LoginInput = z.infer<ReturnType<typeof loginSchema>>;
 
-export const onboardingSchema = z.object({
-  role: z.enum(["client", "specialist", "both"]),
-  full_name: z.string().min(2, "Введите имя"),
-  city: z.string().optional(),
-  phone: z.string().optional(),
-  bio: z.string().optional(),
-  professions: z.array(z.enum(CATEGORIES)).optional(),
-});
-export type OnboardingInput = z.infer<typeof onboardingSchema>;
+export const registerSchema = (v: V) =>
+  loginSchema(v).extend({
+    full_name: z.string().min(2, v.enterName),
+  });
+export type RegisterInput = z.infer<ReturnType<typeof registerSchema>>;
 
-export const requestSchema = z.object({
-  title: z.string().min(4, "Опишите задачу кратко (мин. 4 символа)"),
-  description: z.string().min(10, "Опишите задачу подробнее (мин. 10 символов)"),
-  category: z.enum(CATEGORIES),
-  city: z.string().optional(),
-  address_hint: z.string().optional(),
-  desired_time_from: z.string().optional(),
-  desired_time_to: z.string().optional(),
-  budget_hint: z.coerce.number().min(0).optional(),
-});
-export type RequestInput = z.infer<typeof requestSchema>;
+export const onboardingSchema = (v: V) =>
+  z.object({
+    role: z.enum(["client", "specialist", "both"]),
+    full_name: z.string().min(2, v.enterName),
+    city: z.string().optional(),
+    phone: z.string().optional(),
+    bio: z.string().optional(),
+    professions: z.array(z.enum(CATEGORY_KEYS)).optional(),
+  });
+export type OnboardingInput = z.infer<ReturnType<typeof onboardingSchema>>;
 
-export const offerSchema = z.object({
-  price: z.coerce.number().min(0, "Цена не может быть отрицательной"),
-  message: z.string().max(1000).optional(),
-  valid_until: z.string().min(1, "Укажите срок действия предложения"),
-});
-export type OfferInput = z.infer<typeof offerSchema>;
+export const requestSchema = (v: V) =>
+  z.object({
+    title: z.string().min(4, v.titleMin),
+    description: z.string().min(10, v.descriptionMin),
+    category: z.enum(CATEGORY_KEYS),
+    city: z.string().optional(),
+    address_hint: z.string().optional(),
+    desired_time_from: z.string().optional(),
+    desired_time_to: z.string().optional(),
+    budget_hint: z.coerce.number().min(0).optional(),
+  });
+export type RequestInput = z.infer<ReturnType<typeof requestSchema>>;
 
-export const reviewSchema = z.object({
-  rating: z.coerce.number().min(1).max(5),
-  comment: z.string().max(1000).optional(),
-});
-export type ReviewInput = z.infer<typeof reviewSchema>;
+export const offerSchema = (v: V) =>
+  z.object({
+    price: z.coerce.number().min(0, v.priceNegative),
+    message: z.string().max(1000).optional(),
+    valid_until: z.string().min(1, v.validUntilRequired),
+  });
+export type OfferInput = z.infer<ReturnType<typeof offerSchema>>;
+
+export const reviewSchema = () =>
+  z.object({
+    rating: z.coerce.number().min(1).max(5),
+    comment: z.string().max(1000).optional(),
+  });
+export type ReviewInput = z.infer<ReturnType<typeof reviewSchema>>;

@@ -4,10 +4,11 @@ import { ProfileForm } from "@/components/profile-form";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { Avatar } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ROLE_LABELS } from "@/lib/constants";
+import { getI18n } from "@/lib/i18n/server";
 
 export default async function ProfilePage() {
   const profile = await requireProfile();
+  const { dict } = await getI18n();
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
@@ -16,7 +17,7 @@ export default async function ProfilePage() {
         <div>
           <h1 className="text-2xl font-bold">{profile.full_name}</h1>
           <p className="text-sm text-muted-foreground">
-            {ROLE_LABELS[profile.role]}
+            {dict.roles[profile.role]}
           </p>
           {(profile.role === "specialist" || profile.role === "both") && (
             <RatingStars
@@ -30,13 +31,13 @@ export default async function ProfilePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Редактировать профиль</CardTitle>
+          <CardTitle>{dict.profile.editTitle}</CardTitle>
         </CardHeader>
         <CardContent>
           <ProfileForm
             action={saveProfile}
             initial={profile}
-            submitLabel="Сохранить"
+            submitLabel={dict.profile.save}
           />
         </CardContent>
       </Card>

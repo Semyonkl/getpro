@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { reviewSchema } from "@/lib/validation";
+import { getI18n } from "@/lib/i18n/server";
 
 export type ReviewState = { error?: string; success?: boolean };
 
@@ -32,15 +33,16 @@ export async function createReview(
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  const { dict } = await getI18n();
   const orderId = formData.get("order_id") as string;
   const specialistId = formData.get("specialist_id") as string;
 
-  const parsed = reviewSchema.safeParse({
+  const parsed = reviewSchema().safeParse({
     rating: formData.get("rating"),
     comment: formData.get("comment") || undefined,
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Проверьте данные" };
+    return { error: parsed.error.issues[0]?.message ?? dict.validation.checkData };
   }
 
   const { error } = await supabase.from("reviews").insert({
@@ -53,7 +55,7 @@ export async function createReview(
 
   if (error) {
     if (error.code === "23505") {
-      return { error: "Вы уже оставили отзыв по этому заказу" };
+      return { error: dict.validation.reviewDuplicate };
     }
     return { error: error.message };
   }

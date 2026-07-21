@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { fmt } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Форма отзыва о специалисте (интерактивные звёзды). */
 export function ReviewForm({
@@ -16,6 +18,7 @@ export function ReviewForm({
   orderId: string;
   specialistId: string;
 }) {
+  const { dict } = useI18n();
   const [state, formAction, pending] = useActionState<ReviewState, FormData>(
     createReview,
     {}
@@ -26,7 +29,7 @@ export function ReviewForm({
   if (state.success) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success">
-        <CheckCircle2 className="h-5 w-5" /> Спасибо за отзыв!
+        <CheckCircle2 className="h-5 w-5" /> {dict.reviewForm.thanks}
       </div>
     );
   }
@@ -37,7 +40,7 @@ export function ReviewForm({
       <input type="hidden" name="specialist_id" value={specialistId} />
       <input type="hidden" name="rating" value={rating} />
       <div>
-        <Label>Ваша оценка</Label>
+        <Label>{dict.reviewForm.yourRating}</Label>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((i) => (
             <button
@@ -46,7 +49,7 @@ export function ReviewForm({
               onClick={() => setRating(i)}
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(0)}
-              aria-label={`${i} из 5`}
+              aria-label={fmt(dict.reviewForm.ratingAria, { i })}
             >
               <Star
                 className={cn(
@@ -61,11 +64,11 @@ export function ReviewForm({
         </div>
       </div>
       <div>
-        <Label htmlFor={`comment-${orderId}`}>Комментарий</Label>
+        <Label htmlFor={`comment-${orderId}`}>{dict.reviewForm.comment}</Label>
         <Textarea
           id={`comment-${orderId}`}
           name="comment"
-          placeholder="Как прошла работа?"
+          placeholder={dict.reviewForm.commentPlaceholder}
         />
       </div>
       {state.error && (
@@ -74,7 +77,7 @@ export function ReviewForm({
         </p>
       )}
       <Button type="submit" size="sm" disabled={pending}>
-        {pending ? "Отправляем…" : "Оставить отзыв"}
+        {pending ? dict.reviewForm.sending : dict.reviewForm.submit}
       </Button>
     </form>
   );

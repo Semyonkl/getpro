@@ -7,14 +7,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge, statusTone } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Button } from "@/components/ui/button";
-import { OFFER_STATUS_LABELS } from "@/lib/constants";
-import { formatPrice } from "@/lib/utils";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { formatPrice } from "@/lib/i18n/format";
 import { formatDateTime, isExpired } from "@/lib/dates";
 
 type OfferRow = Offer & { request: Request | null };
 
 export default async function MyOffersPage() {
   const profile = await requireProfile();
+  const { locale, country, dict } = await getI18n();
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -27,16 +29,16 @@ export default async function MyOffersPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="mb-6 text-3xl font-bold">Мои предложения</h1>
+      <h1 className="mb-6 text-3xl font-bold">{dict.offers.myTitle}</h1>
 
       {offers.length === 0 ? (
         <EmptyState
           icon={HandCoins}
-          title="Вы ещё не отправляли предложений"
-          description="Загляните в ленту заявок и предложите свою цену."
+          title={dict.offers.emptyTitle}
+          description={dict.offers.emptyDesc}
           action={
             <Link href="/feed">
-              <Button>Открыть ленту заявок</Button>
+              <Button>{dict.offers.emptyAction}</Button>
             </Link>
           }
         />
@@ -57,20 +59,24 @@ export default async function MyOffersPage() {
                       </Link>
                     ) : (
                       <span className="font-semibold text-muted-foreground">
-                        Заявка удалена
+                        {dict.offers.requestDeleted}
                       </span>
                     )}
                     <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3.5 w-3.5" /> до{" "}
-                      {formatDateTime(o.valid_until)}
+                      <Clock className="h-3.5 w-3.5" />{" "}
+                      {fmt(dict.offers.validUntilShort, {
+                        date: formatDateTime(o.valid_until, locale),
+                      })}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <div className="text-lg font-bold">
-                      {formatPrice(o.price)}
+                      {formatPrice(o.price, country, locale)}
                     </div>
                     <Badge tone={expired ? "muted" : statusTone(o.status)}>
-                      {expired ? "Истекло" : OFFER_STATUS_LABELS[o.status]}
+                      {expired
+                        ? dict.statuses.offer.expired
+                        : dict.statuses.offer[o.status]}
                     </Badge>
                   </div>
                 </CardContent>

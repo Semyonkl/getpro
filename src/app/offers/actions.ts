@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { offerSchema } from "@/lib/validation";
+import { getI18n } from "@/lib/i18n/server";
 
 export type OfferState = { error?: string; success?: boolean };
 
@@ -17,14 +18,15 @@ export async function createOffer(
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  const { dict } = await getI18n();
   const requestId = formData.get("request_id") as string;
-  const parsed = offerSchema.safeParse({
+  const parsed = offerSchema(dict.validation).safeParse({
     price: formData.get("price"),
     message: formData.get("message") || undefined,
     valid_until: formData.get("valid_until"),
   });
   if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Проверьте данные" };
+    return { error: parsed.error.issues[0]?.message ?? dict.validation.checkData };
   }
 
   const { error } = await supabase.from("offers").insert({
@@ -37,7 +39,7 @@ export async function createOffer(
 
   if (error) {
     if (error.code === "23505") {
-      return { error: "Вы уже отправили предложение по этой заявке" };
+      return { error: dict.validation.offerDuplicate };
     }
     return { error: error.message };
   }

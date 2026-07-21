@@ -11,11 +11,13 @@ import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ROLE_LABELS } from "@/lib/constants";
+import { fmt } from "@/lib/i18n/config";
+import { getI18n } from "@/lib/i18n/server";
 
 export default async function DashboardPage() {
   const profile = await requireProfile();
   const supabase = await createClient();
+  const { dict } = await getI18n();
   const isClient = profile.role === "client" || profile.role === "both";
   const isSpecialist =
     profile.role === "specialist" || profile.role === "both";
@@ -50,28 +52,28 @@ export default async function DashboardPage() {
     {
       show: isClient,
       href: "/requests",
-      label: "Мои заявки",
+      label: dict.dashboard.cardMyRequests,
       count: myRequests.count ?? 0,
       icon: ClipboardList,
     },
     {
       show: isSpecialist,
       href: "/feed",
-      label: "Открытых заявок",
+      label: dict.dashboard.cardOpenFeed,
       count: openFeed.count ?? 0,
       icon: Inbox,
     },
     {
       show: isSpecialist,
       href: "/offers",
-      label: "Мои предложения",
+      label: dict.dashboard.cardMyOffers,
       count: myOffers.count ?? 0,
       icon: HandCoins,
     },
     {
       show: true,
       href: "/orders",
-      label: "Заказы",
+      label: dict.dashboard.cardOrders,
       count: myOrders.count ?? 0,
       icon: Package,
     },
@@ -82,16 +84,18 @@ export default async function DashboardPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">
-            Привет, {profile.full_name.split(" ")[0]}!
+            {fmt(dict.dashboard.greeting, {
+              name: profile.full_name.split(" ")[0],
+            })}
           </h1>
           <p className="mt-1 text-muted-foreground">
-            {ROLE_LABELS[profile.role]}
+            {dict.roles[profile.role]}
           </p>
         </div>
         {isClient && (
           <Link href="/requests/new">
             <Button>
-              <Plus className="h-4 w-4" /> Новая заявка
+              <Plus className="h-4 w-4" /> {dict.dashboard.newRequest}
             </Button>
           </Link>
         )}
@@ -123,13 +127,16 @@ export default async function DashboardPage() {
         {isClient && (
           <Card>
             <CardContent className="pt-6">
-              <h3 className="text-lg font-semibold">Нужен специалист?</h3>
+              <h3 className="text-lg font-semibold">
+                {dict.dashboard.clientCardTitle}
+              </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Опишите задачу — и получите предложения от специалистов.
+                {dict.dashboard.clientCardText}
               </p>
               <Link href="/requests/new" className="mt-4 inline-block">
                 <Button>
-                  Создать заявку <ArrowRight className="h-4 w-4" />
+                  {dict.dashboard.clientCardButton}{" "}
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </CardContent>
@@ -138,13 +145,16 @@ export default async function DashboardPage() {
         {isSpecialist && (
           <Card>
             <CardContent className="pt-6">
-              <h3 className="text-lg font-semibold">Ищете заказы?</h3>
+              <h3 className="text-lg font-semibold">
+                {dict.dashboard.specialistCardTitle}
+              </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Смотрите открытые заявки и отправляйте свои предложения.
+                {dict.dashboard.specialistCardText}
               </p>
               <Link href="/feed" className="mt-4 inline-block">
                 <Button variant="outline">
-                  Открыть ленту <ArrowRight className="h-4 w-4" />
+                  {dict.dashboard.specialistCardButton}{" "}
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
             </CardContent>

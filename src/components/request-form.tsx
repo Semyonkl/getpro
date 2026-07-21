@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 import { AlertCircle } from "lucide-react";
 import { createRequest, type RequestState } from "@/app/requests/actions";
-import { CATEGORIES, CITIES } from "@/lib/constants";
+import { CATEGORY_KEYS, CITY_KEYS_BY_COUNTRY, fmt } from "@/lib/i18n/config";
+import { currencySymbol } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
+  const { locale, country, dict } = useI18n();
   const [state, formAction, pending] = useActionState<RequestState, FormData>(
     createRequest,
     {}
@@ -19,11 +22,11 @@ export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
   return (
     <form action={formAction} className="space-y-5">
       <div>
-        <Label htmlFor="title">Что нужно сделать</Label>
+        <Label htmlFor="title">{dict.requestForm.titleLabel}</Label>
         <Input
           id="title"
           name="title"
-          placeholder="Например: заменить смеситель на кухне"
+          placeholder={dict.requestForm.titlePlaceholder}
           required
           autoFocus
         />
@@ -31,25 +34,25 @@ export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="category">Категория</Label>
+          <Label htmlFor="category">{dict.requestForm.category}</Label>
           <Select id="category" name="category" required defaultValue="">
             <option value="" disabled>
-              Выберите категорию
+              {dict.requestForm.selectCategory}
             </option>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
+            {CATEGORY_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {dict.categories[key]}
               </option>
             ))}
           </Select>
         </div>
         <div>
-          <Label htmlFor="city">Город</Label>
+          <Label htmlFor="city">{dict.requestForm.city}</Label>
           <Select id="city" name="city" defaultValue={defaultCity ?? ""}>
-            <option value="">Не указан</option>
-            {CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
+            <option value="">{dict.requestForm.cityNone}</option>
+            {CITY_KEYS_BY_COUNTRY[country].map((key) => (
+              <option key={key} value={key}>
+                {dict.cities[key as keyof typeof dict.cities]}
               </option>
             ))}
           </Select>
@@ -57,28 +60,28 @@ export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
       </div>
 
       <div>
-        <Label htmlFor="description">Описание работы</Label>
+        <Label htmlFor="description">{dict.requestForm.description}</Label>
         <Textarea
           id="description"
           name="description"
           className="min-h-[120px]"
-          placeholder="Опишите задачу подробно: что, где, какие материалы, особенности…"
+          placeholder={dict.requestForm.descriptionPlaceholder}
           required
         />
       </div>
 
       <div>
-        <Label htmlFor="address_hint">Адрес / район (необязательно)</Label>
+        <Label htmlFor="address_hint">{dict.requestForm.addressHint}</Label>
         <Input
           id="address_hint"
           name="address_hint"
-          placeholder="Точный адрес сообщите выбранному специалисту"
+          placeholder={dict.requestForm.addressHintPlaceholder}
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Label htmlFor="desired_time_from">Желаемое время, с</Label>
+          <Label htmlFor="desired_time_from">{dict.requestForm.timeFrom}</Label>
           <Input
             id="desired_time_from"
             name="desired_time_from"
@@ -86,7 +89,7 @@ export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
           />
         </div>
         <div>
-          <Label htmlFor="desired_time_to">Желаемое время, по</Label>
+          <Label htmlFor="desired_time_to">{dict.requestForm.timeTo}</Label>
           <Input
             id="desired_time_to"
             name="desired_time_to"
@@ -96,13 +99,17 @@ export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
       </div>
 
       <div>
-        <Label htmlFor="budget_hint">Ориентир бюджета, ₽ (необязательно)</Label>
+        <Label htmlFor="budget_hint">
+          {fmt(dict.requestForm.budgetHint, {
+            currency: currencySymbol(country, locale),
+          })}
+        </Label>
         <Input
           id="budget_hint"
           name="budget_hint"
           type="number"
           min={0}
-          placeholder="Например: 3000"
+          placeholder={dict.requestForm.budgetPlaceholder}
         />
       </div>
 
@@ -113,7 +120,7 @@ export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
       )}
 
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Публикуем…" : "Опубликовать заявку"}
+        {pending ? dict.requestForm.publishing : dict.requestForm.publish}
       </Button>
     </form>
   );

@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useI18n } from "@/lib/i18n/provider";
 
 /** Инлайн-скрипт: ставит тему до гидрации, чтобы не было мигания. */
 export function ThemeScript() {
@@ -20,6 +21,7 @@ function subscribe(callback: () => void) {
 }
 
 export function ThemeToggle() {
+  const { dict } = useI18n();
   const isDark = useSyncExternalStore(
     subscribe,
     () => document.documentElement.classList.contains("dark"),
@@ -38,7 +40,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label="Переключить тему"
+      aria-label={dict.header.themeToggle}
       className="inline-flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
     >
       {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
