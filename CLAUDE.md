@@ -1,1 +1,97 @@
 @AGENTS.md
+
+# GetPro — конвенции проекта
+
+Маркетплейс заявок на услуги специалистов. Клиенты публикуют заявки (`requests`),
+специалисты присылают предложения (`offers`), принятое предложение превращается
+в заказ (`order`), по заказу оставляют отзыв (`review`).
+
+## Стек
+
+- **Next.js 16** (App Router) + **React 19** — server actions, RSC. Перед написанием
+  кода под Next читай `node_modules/next/dist/docs/` (см. AGENTS.md — API отличаются).
+- **Supabase** (`@supabase/ssr`) — БД, auth, RLS. Клиенты: `lib/supabase/{server,client,middleware}.ts`.
+- **Zod 4** — валидация форм (`lib/validation.ts`).
+- **react-hook-form** + `@hookform/resolvers`.
+- **Tailwind 4** + компоненты в `components/ui/`.
+- **i18n** — свой, три языка: `en` / `ru` / `he` (he = RTL).
+- **Vitest** — юнит-тесты для `src/lib/**`.
+
+## Команды
+
+```bash
+npm run dev            # разработка
+npm run build          # прод-сборка
+npm run lint           # eslint
+npm test               # vitest run (все тесты)
+npm run test:watch     # watch
+npm run test:coverage  # покрытие (цель по lib/** — ~100%)
+npx tsc --noEmit       # проверка типов
+```
+
+## Паттерн server action (обязательный)
+
+Все мутации — в `src/app/*/actions.ts` с `"use server"`. Канонический вид
+(см. `src/app/requests/actions.ts`):
+
+```ts
+"use server";
+export async function createX(_prev: State, formData: FormData): Promise<State> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");                       // 1. аутентификация
+
+  const { dict } = await getI18n();                    // 2. словарь для ошибок
+  const parsed = xSchema(dict.validation).safeParse({  // 3. валидация Zod
+    field: formData.get("field"),
+  });
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? dict.validation.checkData };
+  }
+
+  const { data, error } = await supabase.from("x").insert({ ...parsed.data, owner_id: user.id });
+  if (error) return { error: error.message };          // 4. ошибка БД → в State
+
+  revalidatePath("/x");                                 // 5. ревалидация + redirect
+  redirect(`/x/${data.id}`);
+}
+```
+
+- Тип возврата формы: `type State = { error?: string }`.
+- Операции, требующие атомарности между таблицами, — через **RPC** (SECURITY DEFINER),
+  как `accept_offer` в `acceptOffer`. Не делай многошаговые записи из JS.
+
+## Валидация (`src/lib/validation.ts`)
+
+- Схема — это **функция от словаря**: `export const xSchema = (v: V) => z.object({...})`,
+  где `V = Dictionary["validation"]`. Сообщения ошибок берутся из `v.*`.
+- Тип входа: `export type XInput = z.infer<ReturnType<typeof xSchema>>;`.
+- Категории — только из `CATEGORY_KEYS` (`lib/i18n/config.ts`): `z.enum(CATEGORY_KEYS)`.
+
+## i18n — правило синхронности
+
+- `en.ts` — источник истины: из него выводится тип `Dictionary`.
+- `ru.ts` и `he.ts` **обязаны** структурно совпадать с `en.ts` — иначе `tsc` падает
+  (`dictionaries.ts` объявляет `Record<Locale, Dictionary>`). Паритет ключей гарантирует
+  компилятор, отдельная проверка не нужна.
+- Добавляя ключ — добавляй сразу во все три словаря с осмысленным переводом.
+- `he` — RTL; учитывай направление в UI-строках.
+
+## Supabase / RLS — правило безопасности
+
+- Схема — SQL-миграции в `supabase/migrations/NNNN_name.sql` (применяются в SQL Editor,
+  идемпотентны). Нумерация последовательная.
+- Каждая таблица с пользовательскими данными **обязана** иметь RLS-политики.
+- **Урок из `0002`:** нельзя ссылаться из политики одной таблицы на другую напрямую —
+  это даёт взаимную рекурсию (ошибка 42P17). Межтабличные проверки выноси в
+  `SECURITY DEFINER`-функции (`is_request_owner`, `has_offer_on_request`, …), они
+  обходят RLS и разрывают цикл.
+- Это маркетплейс: всегда проверяй, что юзер не видит и не меняет **чужие** заявки,
+  офферы, заказы и отзывы — и на уровне запроса (`.eq("owner_id", user.id)`), и в RLS.
+
+## Тесты
+
+- Дерево `tests/unit/lib/**` повторяет `src/lib/**`. Стиль — см. существующие тесты.
+- Покрываем чистую логику `lib/`. Обёртки над `@supabase/ssr` и данные словарей не покрываем
+  (см. `tests/README.md`).
+- Внешнее (`next/headers`, Supabase, redirect) — мокаем.

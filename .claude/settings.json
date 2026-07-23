@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/eslint-fix.mjs",
+            "timeout": 60,
+            "statusMessage": "ESLint --fix изменённого файла"
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/vitest-related.mjs",
+            "timeout": 90,
+            "statusMessage": "Vitest: связанные тесты"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/stop-gate.mjs",
+            "timeout": 200,
+            "statusMessage": "Stop-гейт: tsc + eslint + vitest"
+          }
+        ]
+      }
+    ]
+  }
+}
