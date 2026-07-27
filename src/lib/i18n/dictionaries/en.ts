@@ -146,6 +146,9 @@ const en = {
     offersTitle: "Specialists' offers",
     offersCount: "{count} offers",
     budgetUpTo: "up to {price}",
+    photosTitle: "Photos",
+    photosCount: "{count} photos",
+    photoAlt: "Request photo {n}",
   },
 
   requestForm: {
@@ -163,6 +166,10 @@ const en = {
     timeTo: "Preferred time, to",
     budgetHint: "Budget estimate, {currency} (optional)",
     budgetPlaceholder: "e.g. 3000",
+    photos: "Photos (optional)",
+    photosHint: "Up to {max} photos, {size} MB each. A picture helps specialists price the job.",
+    addPhotos: "Add photos",
+    removePhoto: "Remove photo",
     publishing: "Publishing…",
     publish: "Publish request",
   },
@@ -339,6 +346,10 @@ const en = {
     reviewDuplicate: "You have already left a review for this order",
     notSpecialist: "Only specialists can send offers",
     categoryNotServed: "This request does not match your professions",
+    tooManyImages: "You can attach up to {max} photos",
+    imageTooLarge: "“{name}” is too large — up to {size} MB per photo",
+    imageType: "“{name}” is not a supported image — use JPEG, PNG, WebP or GIF",
+    imageUploadFailed: "Could not upload the photos. Please try again",
   },
 };
 

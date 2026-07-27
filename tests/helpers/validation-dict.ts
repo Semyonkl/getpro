@@ -10,4 +10,7 @@ export const V: Dictionary["validation"] = {
   descriptionMin: "ERR_DESC",
   priceNegative: "ERR_PRICE",
   validUntilRequired: "ERR_VALID_UNTIL",
+  tooManyImages: "ERR_TOO_MANY_IMAGES:{max}",
+  imageTooLarge: "ERR_IMAGE_BIG:{name}:{size}",
+  imageType: "ERR_IMAGE_TYPE:{name}",
 } as Dictionary["validation"];

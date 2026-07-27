@@ -24,6 +24,7 @@ tests/
         ├── utils.test.ts          # cn() — объединение Tailwind-классов
         ├── dates.test.ts          # форматирование дат и диапазонов времени
         ├── validation.test.ts     # zod-схемы форм (login/register/…)
+        ├── images.test.ts         # лимиты и пути фотографий заявки
         ├── auth.test.ts           # getCurrentUser / requireProfile (Supabase + redirect замоканы)
         └── i18n/
             ├── config.test.ts       # константы, type guards, fmt()

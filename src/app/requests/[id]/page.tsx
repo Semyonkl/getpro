@@ -17,8 +17,10 @@ import type {
   PublicProfile,
   Request,
 } from "@/lib/types";
+import { signRequestImages } from "@/lib/supabase/storage";
 import { OffersList } from "@/components/offers-list";
 import { OfferForm } from "@/components/offer-form";
+import { RequestGallery } from "@/components/request-gallery";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge, statusTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,6 +57,10 @@ export default async function RequestDetailPage({
   // (can_serve_request, миграция 0004).
   const canOffer =
     isSpecialist && canServeCategory(profile.professions, req.category);
+
+  // Бакет приватный: подписываем ссылки под текущего пользователя.
+  // Кому не видна заявка — тому Storage не подпишет и её фотографии (0005).
+  const imageUrls = await signRequestImages(supabase, req.images ?? []);
 
   // Предложения (RLS сам ограничит: владелец видит все, специалист — своё).
   const { data: offersData } = await supabase
@@ -123,6 +129,19 @@ export default async function RequestDetailPage({
           <p className="whitespace-pre-line text-sm leading-relaxed">
             {req.description}
           </p>
+
+          {imageUrls.length > 0 && (
+            <div>
+              <h2 className="mb-2 text-sm font-medium">
+                {dict.requests.photosTitle}
+              </h2>
+              <RequestGallery
+                urls={imageUrls}
+                altTemplate={dict.requests.photoAlt}
+              />
+            </div>
+          )}
+
           <div className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
             {req.city && (
               <span className="inline-flex items-center gap-2">

@@ -145,6 +145,9 @@ const ru: Dictionary = {
     offersTitle: "Предложения специалистов",
     offersCount: "{count} предложений",
     budgetUpTo: "до {price}",
+    photosTitle: "Фотографии",
+    photosCount: "{count} фото",
+    photoAlt: "Фото к заявке {n}",
   },
 
   requestForm: {
@@ -162,6 +165,10 @@ const ru: Dictionary = {
     timeTo: "Желаемое время, по",
     budgetHint: "Ориентир бюджета, {currency} (необязательно)",
     budgetPlaceholder: "Например: 3000",
+    photos: "Фотографии (необязательно)",
+    photosHint: "До {max} фото, каждое до {size} МБ. По снимку специалисту проще оценить работу.",
+    addPhotos: "Добавить фото",
+    removePhoto: "Удалить фото",
     publishing: "Публикуем…",
     publish: "Опубликовать заявку",
   },
@@ -335,6 +342,10 @@ const ru: Dictionary = {
     reviewDuplicate: "Вы уже оставили отзыв по этому заказу",
     notSpecialist: "Отправлять предложения могут только специалисты",
     categoryNotServed: "Эта заявка не соответствует вашим профессиям",
+    tooManyImages: "Можно приложить не больше {max} фото",
+    imageTooLarge: "«{name}» слишком большой — до {size} МБ на фото",
+    imageType: "«{name}» — неподдерживаемый формат, нужен JPEG, PNG, WebP или GIF",
+    imageUploadFailed: "Не удалось загрузить фотографии. Попробуйте ещё раз",
   },
 };
 
