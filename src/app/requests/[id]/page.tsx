@@ -10,7 +10,13 @@ import {
 } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { Offer, OfferWithSpecialist, Request } from "@/lib/types";
+import { canServeCategory, isSpecialistRole } from "@/lib/skills";
+import type {
+  Offer,
+  OfferWithSpecialist,
+  PublicProfile,
+  Request,
+} from "@/lib/types";
 import { OffersList } from "@/components/offers-list";
 import { OfferForm } from "@/components/offer-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,19 +50,39 @@ export default async function RequestDetailPage({
   const req = request as Request;
 
   const isOwner = req.client_id === profile.id;
-  const isSpecialist = profile.role === "specialist" || profile.role === "both";
+  const isSpecialist = isSpecialistRole(profile.role);
+  // Откликнуться можно только по своей профессии — то же правило в RLS
+  // (can_serve_request, миграция 0004).
+  const canOffer =
+    isSpecialist && canServeCategory(profile.professions, req.category);
 
   // Предложения (RLS сам ограничит: владелец видит все, специалист — своё).
   const { data: offersData } = await supabase
     .from("offers")
-    .select("*, specialist:profiles(*)")
+    .select("*")
     .eq("request_id", id)
     .order("created_at", { ascending: false });
 
-  const offers = (offersData as OfferWithSpecialist[] | null) ?? [];
-  const myOffer = offers.find((o) => o.specialist_id === profile.id) as
-    | Offer
-    | undefined;
+  const offerRows = (offersData as Offer[] | null) ?? [];
+  const myOffer = offerRows.find((o) => o.specialist_id === profile.id);
+
+  // Специалистов подтягиваем из публичного представления: до принятия
+  // предложения заказчик не должен видеть их контакты и фамилию.
+  const specialistIds = [...new Set(offerRows.map((o) => o.specialist_id))];
+  const specialists = new Map<string, PublicProfile>();
+  if (isOwner && specialistIds.length > 0) {
+    const { data: specialistsData } = await supabase
+      .from("public_profiles")
+      .select("*")
+      .in("id", specialistIds);
+    for (const s of (specialistsData as PublicProfile[] | null) ?? []) {
+      specialists.set(s.id, s);
+    }
+  }
+  const offers: OfferWithSpecialist[] = offerRows.map((o) => ({
+    ...o,
+    specialist: specialists.get(o.specialist_id) ?? null,
+  }));
 
   // Заказ по заявке (если создан).
   const { data: orderData } = await supabase
@@ -165,7 +191,11 @@ export default async function RequestDetailPage({
                 </p>
               </CardContent>
             </Card>
-          ) : req.status === "open" ? (
+          ) : req.status !== "open" ? (
+            <p className="text-sm text-muted-foreground">
+              {dict.requests.notAcceptingOffers}
+            </p>
+          ) : canOffer ? (
             <Card>
               <CardContent className="pt-6">
                 <OfferForm requestId={req.id} />
@@ -173,7 +203,7 @@ export default async function RequestDetailPage({
             </Card>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {dict.requests.notAcceptingOffers}
+              {dict.requests.outsideYourSkills}
             </p>
           )}
         </div>

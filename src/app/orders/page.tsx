@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Package, CheckCircle2, AlertCircle } from "lucide-react";
+import { Package, CheckCircle2, AlertCircle, Phone } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Order, Profile, Request, Review } from "@/lib/types";
@@ -112,7 +112,24 @@ export default async function OrdersPage({
                             : dict.orders.counterpartyClient}
                         </div>
                         <div className="font-medium">
-                          {counterparty?.full_name ?? "—"}
+                          {counterparty?.full_name ?? dict.common.dash}
+                        </div>
+                        {/* Контакты раскрываются только сторонам заказа. */}
+                        <div className="mt-0.5 text-xs text-muted-foreground">
+                          {counterparty?.phone ? (
+                            <a
+                              href={`tel:${counterparty.phone}`}
+                              className="inline-flex items-center gap-1 hover:text-foreground"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              {counterparty.phone}
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="h-3.5 w-3.5" />
+                              {dict.orders.contactNone}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>

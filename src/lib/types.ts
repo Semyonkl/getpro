@@ -67,7 +67,26 @@ export interface Review {
   created_at: string;
 }
 
+/**
+ * Публичная проекция профиля — представление `public_profiles`
+ * (см. supabase/migrations/0004). Контактов здесь нет по построению:
+ * телефона нет вовсе, `display_name` — маскированное имя («Иван П.»).
+ * Всё, что показывается посторонним, читается ТОЛЬКО из этого типа.
+ */
+export interface PublicProfile {
+  id: string;
+  role: UserRole;
+  display_name: string;
+  avatar_url: string | null;
+  city: string | null;
+  bio: string | null;
+  professions: string[];
+  rating_avg: number;
+  rating_count: number;
+  created_at: string;
+}
+
 // Составные типы с присоединёнными данными.
-export type OfferWithSpecialist = Offer & { specialist: Profile };
+export type OfferWithSpecialist = Offer & { specialist: PublicProfile | null };
 export type RequestWithClient = Request & { client: Profile };
-export type ReviewWithAuthor = Review & { author: Profile };
+export type ReviewWithAuthor = Review & { author: PublicProfile | null };

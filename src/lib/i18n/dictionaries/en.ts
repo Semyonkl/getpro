@@ -116,12 +116,15 @@ const en = {
 
   feed: {
     title: "Requests feed",
-    lead: "Open requests from clients. Send your offer — price and timing.",
-    allCategories: "All categories",
+    lead: "Open requests matching your professions. Send your offer — price and timing.",
+    allCategories: "All my categories",
     allCities: "All cities",
     found: "Found: {count}",
     emptyTitle: "No open requests",
     emptyDesc: "New requests will appear here automatically — no need to refresh.",
+    noSkillsTitle: "Choose your professions",
+    noSkillsDesc: "You only see requests that match your professions. Add them to your profile to start getting jobs.",
+    noSkillsAction: "Fill in profile",
   },
 
   requests: {
@@ -139,6 +142,7 @@ const en = {
     yourOffer: "Your offer",
     validUntil: "Valid until {date}",
     notAcceptingOffers: "This request is no longer accepting offers.",
+    outsideYourSkills: "This request is outside your professions — add the category to your profile to send an offer.",
     offersTitle: "Specialists' offers",
     offersCount: "{count} offers",
     budgetUpTo: "up to {price}",
@@ -201,6 +205,7 @@ const en = {
     rateSpecialist: "Rate the specialist's work",
     counterpartySpecialist: "Specialist",
     counterpartyClient: "Client",
+    contactNone: "No phone number provided",
   },
 
   reviewForm: {
@@ -244,6 +249,7 @@ const en = {
     reviewsEmptyTitle: "No reviews yet",
     reviewsEmptyDesc: "Reviews will appear after completed orders.",
     reviewAuthorFallback: "Client",
+    contactPrivate: "Contact details stay private — they are shared with the client once an offer is accepted.",
   },
 
   statuses: {
@@ -331,6 +337,8 @@ const en = {
     validUntilRequired: "Specify how long the offer is valid",
     offerDuplicate: "You have already sent an offer for this request",
     reviewDuplicate: "You have already left a review for this order",
+    notSpecialist: "Only specialists can send offers",
+    categoryNotServed: "This request does not match your professions",
   },
 };
 
