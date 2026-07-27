@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MessageSquare, Clock, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import type { Offer, OfferWithSpecialist, Profile } from "@/lib/types";
+import type { Offer, OfferWithSpecialist, PublicProfile } from "@/lib/types";
 import { acceptOffer } from "@/app/requests/actions";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge, statusTone } from "@/components/ui/badge";
@@ -47,16 +47,23 @@ export function OffersList({
         },
         async (payload) => {
           const offer = payload.new as Offer;
+          // Только публичные данные: контакты специалиста заказчик получит
+          // после принятия предложения (см. миграцию 0004).
           const { data: specialist } = await supabase
-            .from("profiles")
+            .from("public_profiles")
             .select("*")
             .eq("id", offer.specialist_id)
             .single();
-          if (!specialist) return;
           setOffers((prev) =>
             prev.some((o) => o.id === offer.id)
               ? prev
-              : [{ ...offer, specialist: specialist as Profile }, ...prev]
+              : [
+                  {
+                    ...offer,
+                    specialist: (specialist as PublicProfile | null) ?? null,
+                  },
+                  ...prev,
+                ]
           );
         }
       )
@@ -112,17 +119,17 @@ export function OffersList({
                   className="flex items-center gap-3"
                 >
                   <Avatar
-                    name={offer.specialist.full_name}
-                    url={offer.specialist.avatar_url}
+                    name={offer.specialist?.display_name || "?"}
+                    url={offer.specialist?.avatar_url}
                     size={44}
                   />
                   <div>
                     <div className="font-semibold hover:underline">
-                      {offer.specialist.full_name}
+                      {offer.specialist?.display_name || dict.common.dash}
                     </div>
                     <RatingStars
-                      value={offer.specialist.rating_avg}
-                      count={offer.specialist.rating_count}
+                      value={offer.specialist?.rating_avg ?? 0}
+                      count={offer.specialist?.rating_count ?? 0}
                     />
                   </div>
                 </Link>

@@ -115,12 +115,15 @@ const ru: Dictionary = {
 
   feed: {
     title: "Лента заявок",
-    lead: "Открытые заявки заказчиков. Отправьте своё предложение — цену и срок.",
-    allCategories: "Все категории",
+    lead: "Открытые заявки по вашим профессиям. Отправьте своё предложение — цену и срок.",
+    allCategories: "Все мои категории",
     allCities: "Все города",
     found: "Найдено: {count}",
     emptyTitle: "Открытых заявок нет",
     emptyDesc: "Новые заявки появятся здесь автоматически — страницу обновлять не нужно.",
+    noSkillsTitle: "Укажите свои профессии",
+    noSkillsDesc: "Вы видите только заявки по своим профессиям. Добавьте их в профиль, чтобы начать получать заказы.",
+    noSkillsAction: "Заполнить профиль",
   },
 
   requests: {
@@ -138,6 +141,7 @@ const ru: Dictionary = {
     yourOffer: "Ваше предложение",
     validUntil: "Действует до {date}",
     notAcceptingOffers: "Заявка больше не принимает предложения.",
+    outsideYourSkills: "Эта заявка вне ваших профессий — добавьте категорию в профиль, чтобы отправить предложение.",
     offersTitle: "Предложения специалистов",
     offersCount: "{count} предложений",
     budgetUpTo: "до {price}",
@@ -200,6 +204,7 @@ const ru: Dictionary = {
     rateSpecialist: "Оцените работу специалиста",
     counterpartySpecialist: "Специалист",
     counterpartyClient: "Заказчик",
+    contactNone: "Телефон не указан",
   },
 
   reviewForm: {
@@ -243,6 +248,7 @@ const ru: Dictionary = {
     reviewsEmptyTitle: "Отзывов пока нет",
     reviewsEmptyDesc: "Отзывы появятся после выполненных заказов.",
     reviewAuthorFallback: "Заказчик",
+    contactPrivate: "Контакты скрыты — заказчик получит их после того, как примет предложение.",
   },
 
   statuses: {
@@ -327,6 +333,8 @@ const ru: Dictionary = {
     validUntilRequired: "Укажите срок действия предложения",
     offerDuplicate: "Вы уже отправили предложение по этой заявке",
     reviewDuplicate: "Вы уже оставили отзыв по этому заказу",
+    notSpecialist: "Отправлять предложения могут только специалисты",
+    categoryNotServed: "Эта заявка не соответствует вашим профессиям",
   },
 };
 

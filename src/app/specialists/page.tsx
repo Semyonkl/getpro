@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Users, MapPin } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile } from "@/lib/types";
+import type { PublicProfile } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { RatingStars } from "@/components/ui/rating-stars";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getI18n } from "@/lib/i18n/server";
-import { categoryLabel } from "@/lib/i18n/format";
+import { categoryLabel, cityLabel } from "@/lib/i18n/format";
 
 export default async function SpecialistsPage({
   searchParams,
@@ -19,8 +19,9 @@ export default async function SpecialistsPage({
   const supabase = await createClient();
   const { dict } = await getI18n();
 
+  // Каталог — только публичные данные: контактов в public_profiles нет вовсе.
   let query = supabase
-    .from("profiles")
+    .from("public_profiles")
     .select("*")
     .in("role", ["specialist", "both"])
     .order("rating_avg", { ascending: false })
@@ -31,7 +32,7 @@ export default async function SpecialistsPage({
   }
 
   const { data } = await query;
-  const specialists = (data as Profile[] | null) ?? [];
+  const specialists = (data as PublicProfile[] | null) ?? [];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -53,10 +54,10 @@ export default async function SpecialistsPage({
               <Card className="h-full transition-shadow hover:shadow-md">
                 <CardContent className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <Avatar name={s.full_name} url={s.avatar_url} size={48} />
+                    <Avatar name={s.display_name} url={s.avatar_url} size={48} />
                     <div className="min-w-0">
                       <div className="truncate font-semibold">
-                        {s.full_name}
+                        {s.display_name}
                       </div>
                       <RatingStars
                         value={s.rating_avg}
@@ -66,7 +67,7 @@ export default async function SpecialistsPage({
                   </div>
                   {s.city && (
                     <p className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-                      <MapPin className="h-4 w-4" /> {s.city}
+                      <MapPin className="h-4 w-4" /> {cityLabel(dict, s.city)}
                     </p>
                   )}
                   {s.professions.length > 0 && (

@@ -115,12 +115,15 @@ const he: Dictionary = {
 
   feed: {
     title: "פיד בקשות",
-    lead: "בקשות פתוחות מלקוחות. שלחו את ההצעה שלכם — מחיר וזמן.",
-    allCategories: "כל הקטגוריות",
+    lead: "בקשות פתוחות בתחומי המקצוע שלכם. שלחו את ההצעה שלכם — מחיר וזמן.",
+    allCategories: "כל הקטגוריות שלי",
     allCities: "כל הערים",
     found: "נמצאו: {count}",
     emptyTitle: "אין בקשות פתוחות",
     emptyDesc: "בקשות חדשות יופיעו כאן אוטומטית — אין צורך לרענן.",
+    noSkillsTitle: "בחרו את תחומי המקצוע שלכם",
+    noSkillsDesc: "אתם רואים רק בקשות שמתאימות לתחומי המקצוע שלכם. הוסיפו אותם לפרופיל כדי להתחיל לקבל עבודות.",
+    noSkillsAction: "מילוי הפרופיל",
   },
 
   requests: {
@@ -138,6 +141,7 @@ const he: Dictionary = {
     yourOffer: "ההצעה שלך",
     validUntil: "בתוקף עד {date}",
     notAcceptingOffers: "הבקשה כבר לא מקבלת הצעות.",
+    outsideYourSkills: "הבקשה הזו מחוץ לתחומי המקצוע שלכם — הוסיפו את הקטגוריה לפרופיל כדי לשלוח הצעה.",
     offersTitle: "הצעות של בעלי מקצוע",
     offersCount: "{count} הצעות",
     budgetUpTo: "עד {price}",
@@ -200,6 +204,7 @@ const he: Dictionary = {
     rateSpecialist: "דרגו את עבודת בעל המקצוע",
     counterpartySpecialist: "בעל מקצוע",
     counterpartyClient: "לקוח",
+    contactNone: "לא צוין מספר טלפון",
   },
 
   reviewForm: {
@@ -243,6 +248,7 @@ const he: Dictionary = {
     reviewsEmptyTitle: "אין חוות דעת עדיין",
     reviewsEmptyDesc: "חוות דעת יופיעו לאחר הזמנות שהושלמו.",
     reviewAuthorFallback: "לקוח",
+    contactPrivate: "פרטי הקשר חסויים — הלקוח יקבל אותם לאחר שיאשר את ההצעה.",
   },
 
   statuses: {
@@ -327,6 +333,8 @@ const he: Dictionary = {
     validUntilRequired: "ציינו את תוקף ההצעה",
     offerDuplicate: "כבר שלחתם הצעה לבקשה זו",
     reviewDuplicate: "כבר השארתם חוות דעת להזמנה זו",
+    notSpecialist: "רק בעלי מקצוע יכולים לשלוח הצעות",
+    categoryNotServed: "הבקשה הזו אינה מתאימה לתחומי המקצוע שלכם",
   },
 };
 

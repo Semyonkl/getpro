@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { isClientRole, isSpecialistRole, serviceableCategories } from "@/lib/skills";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { fmt } from "@/lib/i18n/config";
@@ -18,9 +19,10 @@ export default async function DashboardPage() {
   const profile = await requireProfile();
   const supabase = await createClient();
   const { dict } = await getI18n();
-  const isClient = profile.role === "client" || profile.role === "both";
-  const isSpecialist =
-    profile.role === "specialist" || profile.role === "both";
+  const isClient = isClientRole(profile.role);
+  const isSpecialist = isSpecialistRole(profile.role);
+  // Лента специалиста ограничена его профессиями — счётчик должен совпадать.
+  const categories = serviceableCategories(profile.professions);
 
   // Счётчики для карточек.
   const [myRequests, openFeed, myOffers, myOrders] = await Promise.all([
@@ -31,7 +33,9 @@ export default async function DashboardPage() {
     supabase
       .from("requests")
       .select("id", { count: "exact", head: true })
-      .eq("status", "open"),
+      .eq("status", "open")
+      .in("category", categories)
+      .neq("client_id", profile.id),
     supabase
       .from("offers")
       .select("id", { count: "exact", head: true })

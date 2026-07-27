@@ -7,16 +7,23 @@ import type { Request } from "@/lib/types";
 import { RequestCard } from "@/components/request-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Select } from "@/components/ui/select";
-import { CATEGORY_KEYS, CITY_KEYS_BY_COUNTRY, fmt } from "@/lib/i18n/config";
+import { canServeCategory } from "@/lib/skills";
+import { CITY_KEYS_BY_COUNTRY, fmt } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/provider";
 
-/** Лента открытых заявок с фильтрами и realtime-обновлением. */
+/**
+ * Лента открытых заявок с фильтрами и realtime-обновлением.
+ * `categories` — профессии специалиста: заявки других категорий в ленту
+ * не попадают, включая приходящие по realtime.
+ */
 export function FeedList({
   initial,
   currentUserId,
+  categories,
 }: {
   initial: Request[];
   currentUserId: string;
+  categories: readonly string[];
 }) {
   const { country, dict } = useI18n();
   const [requests, setRequests] = useState<Request[]>(initial);
@@ -32,7 +39,11 @@ export function FeedList({
         { event: "INSERT", schema: "public", table: "requests" },
         (payload) => {
           const r = payload.new as Request;
-          if (r.status === "open" && r.client_id !== currentUserId) {
+          if (
+            r.status === "open" &&
+            r.client_id !== currentUserId &&
+            canServeCategory(categories, r.category)
+          ) {
             setRequests((prev) =>
               prev.some((x) => x.id === r.id) ? prev : [r, ...prev]
             );
@@ -55,7 +66,7 @@ export function FeedList({
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [currentUserId]);
+  }, [currentUserId, categories]);
 
   const filtered = useMemo(
     () =>
@@ -76,9 +87,9 @@ export function FeedList({
           className="w-auto"
         >
           <option value="">{dict.feed.allCategories}</option>
-          {CATEGORY_KEYS.map((c) => (
+          {categories.map((c) => (
             <option key={c} value={c}>
-              {dict.categories[c]}
+              {dict.categories[c as keyof typeof dict.categories]}
             </option>
           ))}
         </Select>

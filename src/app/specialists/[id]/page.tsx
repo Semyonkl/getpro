@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { MapPin, Phone, ArrowLeft, MessageSquare } from "lucide-react";
+import { MapPin, ArrowLeft, MessageSquare, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import type { Profile, ReviewWithAuthor } from "@/lib/types";
+import type { PublicProfile, Review } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
@@ -21,22 +21,38 @@ export default async function SpecialistProfilePage({
   const supabase = await createClient();
   const { locale, dict } = await getI18n();
 
+  // Публичное портфолио: только представление public_profiles — телефона и
+  // полной фамилии в нём нет, имя маскировано («Иван П.»).
   const { data } = await supabase
-    .from("profiles")
+    .from("public_profiles")
     .select("*")
     .eq("id", id)
     .single();
 
   if (!data) notFound();
-  const specialist = data as Profile;
+  const specialist = data as PublicProfile;
 
   const { data: reviewsData } = await supabase
     .from("reviews")
-    .select("*, author:profiles!reviews_author_id_fkey(*)")
+    .select("*")
     .eq("target_specialist_id", id)
     .order("created_at", { ascending: false });
 
-  const reviews = (reviewsData as ReviewWithAuthor[] | null) ?? [];
+  const reviews = (reviewsData as Review[] | null) ?? [];
+
+  // Авторов отзывов тоже показываем публично — отдельным запросом к
+  // представлению, а не join'ом к profiles (он раскрыл бы контакты заказчиков).
+  const authorIds = [...new Set(reviews.map((r) => r.author_id))];
+  const authors = new Map<string, PublicProfile>();
+  if (authorIds.length > 0) {
+    const { data: authorsData } = await supabase
+      .from("public_profiles")
+      .select("*")
+      .in("id", authorIds);
+    for (const a of (authorsData as PublicProfile[] | null) ?? []) {
+      authors.set(a.id, a);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -51,12 +67,12 @@ export default async function SpecialistProfilePage({
         <CardContent className="pt-6">
           <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
             <Avatar
-              name={specialist.full_name}
+              name={specialist.display_name}
               url={specialist.avatar_url}
               size={80}
             />
             <div>
-              <h1 className="text-2xl font-bold">{specialist.full_name}</h1>
+              <h1 className="text-2xl font-bold">{specialist.display_name}</h1>
               <RatingStars
                 value={specialist.rating_avg}
                 count={specialist.rating_count}
@@ -68,11 +84,6 @@ export default async function SpecialistProfilePage({
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-4 w-4" />{" "}
                     {cityLabel(dict, specialist.city)}
-                  </span>
-                )}
-                {specialist.phone && (
-                  <span className="inline-flex items-center gap-1">
-                    <Phone className="h-4 w-4" /> {specialist.phone}
                   </span>
                 )}
               </div>
@@ -94,6 +105,11 @@ export default async function SpecialistProfilePage({
               ))}
             </div>
           )}
+
+          <p className="mt-5 inline-flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            {dict.specialists.contactPrivate}
+          </p>
         </CardContent>
       </Card>
 
@@ -110,34 +126,37 @@ export default async function SpecialistProfilePage({
           />
         ) : (
           <div className="space-y-3">
-            {reviews.map((r) => (
-              <Card key={r.id}>
-                <CardContent className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Avatar
-                        name={r.author?.full_name ?? "?"}
-                        url={r.author?.avatar_url}
-                        size={32}
-                      />
-                      <span className="text-sm font-medium">
-                        {r.author?.full_name ??
-                          dict.specialists.reviewAuthorFallback}
+            {reviews.map((r) => {
+              const author = authors.get(r.author_id);
+              return (
+                <Card key={r.id}>
+                  <CardContent className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <Avatar
+                          name={author?.display_name || "?"}
+                          url={author?.avatar_url}
+                          size={32}
+                        />
+                        <span className="text-sm font-medium">
+                          {author?.display_name ||
+                            dict.specialists.reviewAuthorFallback}
+                        </span>
+                      </div>
+                      <span className="text-xs text-muted-foreground">
+                        {formatDate(r.created_at, locale)}
                       </span>
                     </div>
-                    <span className="text-xs text-muted-foreground">
-                      {formatDate(r.created_at, locale)}
-                    </span>
-                  </div>
-                  <RatingStars value={r.rating} />
-                  {r.comment && (
-                    <p className="text-sm text-muted-foreground">
-                      {r.comment}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                    <RatingStars value={r.rating} />
+                    {r.comment && (
+                      <p className="text-sm text-muted-foreground">
+                        {r.comment}
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>
