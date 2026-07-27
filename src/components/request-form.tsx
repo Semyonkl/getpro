@@ -6,6 +6,7 @@ import { createRequest, type RequestState } from "@/app/requests/actions";
 import { CATEGORY_KEYS, CITY_KEYS_BY_COUNTRY, fmt } from "@/lib/i18n/config";
 import { currencySymbol } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/provider";
+import { ImagePicker } from "@/components/image-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -69,6 +70,8 @@ export function RequestForm({ defaultCity }: { defaultCity?: string | null }) {
           required
         />
       </div>
+
+      <ImagePicker />
 
       <div>
         <Label htmlFor="address_hint">{dict.requestForm.addressHint}</Label>

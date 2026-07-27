@@ -145,6 +145,9 @@ const he: Dictionary = {
     offersTitle: "הצעות של בעלי מקצוע",
     offersCount: "{count} הצעות",
     budgetUpTo: "עד {price}",
+    photosTitle: "תמונות",
+    photosCount: "{count} תמונות",
+    photoAlt: "תמונה {n} של הבקשה",
   },
 
   requestForm: {
@@ -162,6 +165,10 @@ const he: Dictionary = {
     timeTo: "זמן מועדף, עד",
     budgetHint: "הערכת תקציב, {currency} (לא חובה)",
     budgetPlaceholder: "לדוגמה: 3000",
+    photos: "תמונות (לא חובה)",
+    photosHint: "עד {max} תמונות, כל אחת עד {size} MB. תמונה עוזרת לבעלי המקצוע לתמחר את העבודה.",
+    addPhotos: "הוספת תמונות",
+    removePhoto: "הסרת התמונה",
     publishing: "מפרסם…",
     publish: "פרסום הבקשה",
   },
@@ -335,6 +342,10 @@ const he: Dictionary = {
     reviewDuplicate: "כבר השארתם חוות דעת להזמנה זו",
     notSpecialist: "רק בעלי מקצוע יכולים לשלוח הצעות",
     categoryNotServed: "הבקשה הזו אינה מתאימה לתחומי המקצוע שלכם",
+    tooManyImages: "אפשר לצרף עד {max} תמונות",
+    imageTooLarge: "“{name}” גדולה מדי — עד {size} MB לתמונה",
+    imageType: "“{name}” בפורמט שאינו נתמך — נדרש JPEG, PNG, WebP או GIF",
+    imageUploadFailed: "העלאת התמונות נכשלה. נסו שוב",
   },
 };
 

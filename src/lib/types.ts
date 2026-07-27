@@ -30,6 +30,11 @@ export interface Request {
   desired_time_from: string | null;
   desired_time_to: string | null;
   budget_hint: number | null;
+  /**
+   * Пути объектов в приватном бакете `request-images` (миграция 0005).
+   * Наружу отдаются только подписанные ссылки — см. `signRequestImages`.
+   */
+  images: string[];
   status: RequestStatus;
   created_at: string;
 }

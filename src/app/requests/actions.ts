@@ -4,6 +4,12 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requestSchema } from "@/lib/validation";
+import {
+  REQUEST_IMAGES_BUCKET,
+  requestImagePath,
+  validateRequestImages,
+} from "@/lib/images";
+import { removeRequestImages } from "@/lib/supabase/storage";
 import { getI18n } from "@/lib/i18n/server";
 
 export type RequestState = { error?: string };
@@ -33,10 +39,33 @@ export async function createRequest(
     return { error: parsed.error.issues[0]?.message ?? dict.validation.checkData };
   }
 
+  // Фотографии: те же лимиты проверяет форма, бакет и constraint в БД (0005).
+  const checked = validateRequestImages(
+    formData.getAll("images").filter((f): f is File => f instanceof File),
+    dict.validation
+  );
+  if (!checked.ok) return { error: checked.error };
+
+  // id генерируем заранее: он входит в путь файла, а грузим мы до вставки.
+  const requestId = crypto.randomUUID();
+  const images: string[] = [];
+  for (const [index, file] of checked.files.entries()) {
+    const path = requestImagePath(user.id, requestId, index, file.type);
+    const { error: uploadError } = await supabase.storage
+      .from(REQUEST_IMAGES_BUCKET)
+      .upload(path, file, { contentType: file.type });
+    if (uploadError) {
+      await removeRequestImages(supabase, images);
+      return { error: dict.validation.imageUploadFailed };
+    }
+    images.push(path);
+  }
+
   const d = parsed.data;
   const { data, error } = await supabase
     .from("requests")
     .insert({
+      id: requestId,
       client_id: user.id,
       title: d.title,
       description: d.description,
@@ -46,11 +75,16 @@ export async function createRequest(
       desired_time_from: d.desired_time_from || null,
       desired_time_to: d.desired_time_to || null,
       budget_hint: d.budget_hint ?? null,
+      images,
     })
     .select("id")
     .single();
 
-  if (error) return { error: error.message };
+  if (error) {
+    // Заявки не будет — не оставляем висеть загруженные файлы.
+    await removeRequestImages(supabase, images);
+    return { error: error.message };
+  }
 
   revalidatePath("/requests");
   revalidatePath("/feed");

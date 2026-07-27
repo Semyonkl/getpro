@@ -101,6 +101,22 @@ export async function createX(_prev: State, formData: FormData): Promise<State> 
   а не `profiles`. Контакты допустимы только там, где есть общий `order`
   (сейчас — страница `/orders`).
 
+## Фотографии заявки (миграция `0005`)
+
+- Файлы — в **приватном** бакете Storage `request-images`, в БД только пути:
+  `requests.images text[]`. Путь — `{client_id}/{request_id}/{index}.{ext}`.
+- Лимиты (6 файлов × 5 МБ, JPEG/PNG/WebP/GIF) заданы трижды: `src/lib/images.ts`
+  (форма + server action), настройки бакета и constraint `requests_images_valid`.
+  Меняешь один — меняй все.
+- Загрузка идёт через server action, поэтому в `next.config.ts` поднят
+  `serverActions.bodySizeLimit`. Если меняешь лимиты — пересчитай и его.
+- **Правило:** прямых ссылок на файлы не бывает. Показ — только через
+  `signRequestImages` (подписанные ссылки, час жизни). Право на файл равно праву
+  видеть заявку: политика чтения зовёт `can_view_request_image` (SECURITY DEFINER,
+  как требует урок из `0002`) и повторяет условия политики `requests visible`.
+- В карточках (`request-card`) снимки не показываем — только счётчик: карточки
+  прилетают и по realtime, подписывать ссылки там негде.
+
 ## Матчинг заявок по профессиям (миграция `0004`)
 
 - Открытую заявку видит и может взять **только специалист с подходящей профессией**:
