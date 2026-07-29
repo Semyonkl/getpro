@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { Package, CheckCircle2, AlertCircle, Phone } from "lucide-react";
+import {
+  Package,
+  CheckCircle2,
+  AlertCircle,
+  MessageSquare,
+  Phone,
+} from "lucide-react";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Order, Profile, Request, Review } from "@/lib/types";
@@ -140,16 +146,26 @@ export default async function OrdersPage({
                     </div>
                   </div>
 
-                  {/* Действия заказчика */}
-                  {asClient && o.status === "in_progress" && (
-                    <form action={completeOrder}>
-                      <input type="hidden" name="order_id" value={o.id} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    {/* Переписка продолжается та же, что была до заказа. */}
+                    <Link href={`/messages/offer/${o.offer_id}`}>
                       <Button size="sm" variant="outline">
-                        <CheckCircle2 className="h-4 w-4" />{" "}
-                        {dict.orders.markCompleted}
+                        <MessageSquare className="h-4 w-4" />{" "}
+                        {dict.orders.openChat}
                       </Button>
-                    </form>
-                  )}
+                    </Link>
+
+                    {/* Действия заказчика */}
+                    {asClient && o.status === "in_progress" && (
+                      <form action={completeOrder}>
+                        <input type="hidden" name="order_id" value={o.id} />
+                        <Button size="sm" variant="outline">
+                          <CheckCircle2 className="h-4 w-4" />{" "}
+                          {dict.orders.markCompleted}
+                        </Button>
+                      </form>
+                    )}
+                  </div>
 
                   {/* Отзыв */}
                   {asClient &&

@@ -13,4 +13,9 @@ export const V: Dictionary["validation"] = {
   tooManyImages: "ERR_TOO_MANY_IMAGES:{max}",
   imageTooLarge: "ERR_IMAGE_BIG:{name}:{size}",
   imageType: "ERR_IMAGE_TYPE:{name}",
+  messageEmpty: "ERR_MSG_EMPTY",
+  messageTooLong: "ERR_MSG_LONG:{max}",
+  messageContacts: "ERR_MSG_CONTACTS",
+  messageThreadClosed: "ERR_MSG_CLOSED",
+  contactsInText: "ERR_CONTACTS",
 } as Dictionary["validation"];

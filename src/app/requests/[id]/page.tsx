@@ -6,6 +6,7 @@ import {
   Wallet,
   AlertCircle,
   ArrowLeft,
+  MessageSquare,
   Package,
 } from "lucide-react";
 import { requireProfile } from "@/lib/auth";
@@ -208,6 +209,14 @@ export default async function RequestDetailPage({
                     date: formatDateTime(myOffer.valid_until, locale),
                   })}
                 </p>
+                {/* Уточнить детали можно в переписке; контакты в ней
+                    запрещены до принятия предложения (миграция 0006). */}
+                <Link href={`/messages/offer/${myOffer.id}`}>
+                  <Button variant="outline" size="sm">
+                    <MessageSquare className="h-4 w-4" />{" "}
+                    {dict.messages.askClient}
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
           ) : req.status !== "open" ? (

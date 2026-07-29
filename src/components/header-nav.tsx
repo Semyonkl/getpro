@@ -9,14 +9,16 @@ import { useI18n } from "@/lib/i18n/provider";
 export function HeaderNav({
   isClient,
   isSpecialist,
+  unreadMessages = 0,
 }: {
   isClient: boolean;
   isSpecialist: boolean;
+  unreadMessages?: number;
 }) {
   const pathname = usePathname();
   const { dict } = useI18n();
 
-  const links: { href: string; label: string }[] = [
+  const links: { href: string; label: string; badge?: number }[] = [
     { href: "/dashboard", label: dict.nav.dashboard },
   ];
   if (isClient) {
@@ -27,6 +29,11 @@ export function HeaderNav({
     links.push({ href: "/offers", label: dict.nav.offers });
   }
   links.push({ href: "/orders", label: dict.nav.orders });
+  links.push({
+    href: "/messages",
+    label: dict.nav.messages,
+    badge: unreadMessages,
+  });
   links.push({ href: "/specialists", label: dict.nav.specialists });
 
   return (
@@ -39,13 +46,18 @@ export function HeaderNav({
             key={l.href}
             href={l.href}
             className={cn(
-              "rounded-md px-3 py-2 text-sm font-medium transition-colors",
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
               active
                 ? "bg-secondary text-secondary-foreground"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground"
             )}
           >
             {l.label}
+            {!!l.badge && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+                {l.badge}
+              </span>
+            )}
           </Link>
         );
       })}

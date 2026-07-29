@@ -1,4 +1,4 @@
-import { format, formatDistanceToNow, isPast } from "date-fns";
+import { format, formatDistanceToNow, isPast, isSameDay } from "date-fns";
 import { enUS, ru, he } from "date-fns/locale";
 import { fmt, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -23,6 +23,22 @@ export function formatDate(
   return format(new Date(value), "d MMM yyyy", {
     locale: DATE_FNS_LOCALE[locale],
   });
+}
+
+/** Только время — подпись под сообщением в переписке. */
+export function formatTime(
+  value: string | null | undefined,
+  locale: Locale
+): string {
+  if (!value) return "—";
+  return format(new Date(value), "HH:mm", {
+    locale: DATE_FNS_LOCALE[locale],
+  });
+}
+
+/** Один ли календарный день (разделители дат в переписке). */
+export function isSameDayISO(a: string, b: string): boolean {
+  return isSameDay(new Date(a), new Date(b));
 }
 
 export function fromNow(value: string, locale: Locale): string {
