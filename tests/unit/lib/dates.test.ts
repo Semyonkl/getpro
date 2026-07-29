@@ -2,6 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   formatDateTime,
   formatDate,
+  formatTime,
+  isSameDayISO,
   fromNow,
   isExpired,
   formatTimeWindow,
@@ -40,6 +42,33 @@ describe("dates — formatDate", () => {
 
   it("форматирует дату без времени (en)", () => {
     expect(formatDate(LOCAL, "en")).toBe("15 Mar 2026");
+  });
+});
+
+describe("dates — formatTime", () => {
+  it("пустое значение → тире", () => {
+    expect(formatTime(null, "en")).toBe("—");
+    expect(formatTime(undefined, "en")).toBe("—");
+    expect(formatTime("", "en")).toBe("—");
+  });
+
+  it("только время, 24 часа", () => {
+    expect(formatTime(LOCAL, "en")).toBe("14:30");
+    expect(formatTime(LOCAL, "he")).toBe("14:30");
+  });
+});
+
+describe("dates — isSameDayISO", () => {
+  it("один день в разное время → true", () => {
+    expect(isSameDayISO("2026-03-15T00:30:00", "2026-03-15T23:30:00")).toBe(
+      true
+    );
+  });
+
+  it("соседние дни → false", () => {
+    expect(isSameDayISO("2026-03-15T23:59:00", "2026-03-16T00:01:00")).toBe(
+      false
+    );
   });
 });
 

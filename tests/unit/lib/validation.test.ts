@@ -119,6 +119,29 @@ describe("validation — requestSchema", () => {
   it("отрицательный бюджет отклоняется", () => {
     expect(schema.safeParse({ ...base, budget_hint: "-1" }).success).toBe(false);
   });
+
+  // Заявку видит каждый подходящий специалист: контакты в тексте сделали бы
+  // запрет в переписке бессмысленным (миграция 0006).
+  it("телефон в описании отклоняется", () => {
+    const r = schema.safeParse({
+      ...base,
+      description: "Течёт кран, звоните 050-123-4567",
+    });
+    expect(errorFor(r, "description")).toBe(V.contactsInText);
+  });
+
+  it("мессенджер в заголовке отклоняется", () => {
+    const r = schema.safeParse({ ...base, title: "Кран, пишите в вотсап" });
+    expect(errorFor(r, "title")).toBe(V.contactsInText);
+  });
+
+  it("адрес с номером дома остаётся допустимым", () => {
+    const r = schema.safeParse({
+      ...base,
+      address_hint: "Ротшильд 15, кв. 4",
+    });
+    expect(r.success).toBe(true);
+  });
 });
 
 describe("validation — offerSchema", () => {
@@ -147,6 +170,24 @@ describe("validation — offerSchema", () => {
       message: "x".repeat(1001),
     });
     expect(r.success).toBe(false);
+  });
+
+  it("контакты в комментарии к предложению отклоняются", () => {
+    const r = schema.safeParse({
+      price: "100",
+      valid_until: "2026-03-20",
+      message: "Пишите на ivan@example.com",
+    });
+    expect(errorFor(r, "message")).toBe(V.contactsInText);
+  });
+
+  it("обычный комментарий проходит", () => {
+    const r = schema.safeParse({
+      price: "100",
+      valid_until: "2026-03-20",
+      message: "Могу начать завтра утром, материалы мои",
+    });
+    expect(r.success).toBe(true);
   });
 });
 

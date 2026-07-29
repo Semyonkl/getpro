@@ -156,23 +156,33 @@ export function OffersList({
                     date: formatDateTime(offer.valid_until, locale),
                   })}
                 </span>
-                {canAccept && (
-                  <form action={acceptOffer}>
-                    <input type="hidden" name="offer_id" value={offer.id} />
-                    <input
-                      type="hidden"
-                      name="request_id"
-                      value={requestId}
-                    />
-                    <Button size="sm">
-                      <CheckCircle2 className="h-4 w-4" />{" "}
-                      {dict.offersList.accept}
+                <span className="flex flex-wrap items-center gap-2">
+                  {/* Переписка есть у любого предложения; контакты в ней
+                      запрещены до принятия (миграция 0006). */}
+                  <Link href={`/messages/offer/${offer.id}`}>
+                    <Button variant="outline" size="sm">
+                      <MessageSquare className="h-4 w-4" />{" "}
+                      {dict.messages.openChat}
                     </Button>
-                  </form>
-                )}
-                {offer.status === "accepted" && (
-                  <Badge tone="success">{dict.offersList.chosen}</Badge>
-                )}
+                  </Link>
+                  {canAccept && (
+                    <form action={acceptOffer}>
+                      <input type="hidden" name="offer_id" value={offer.id} />
+                      <input
+                        type="hidden"
+                        name="request_id"
+                        value={requestId}
+                      />
+                      <Button size="sm">
+                        <CheckCircle2 className="h-4 w-4" />{" "}
+                        {dict.offersList.accept}
+                      </Button>
+                    </form>
+                  )}
+                  {offer.status === "accepted" && (
+                    <Badge tone="success">{dict.offersList.chosen}</Badge>
+                  )}
+                </span>
               </div>
             </CardContent>
           </Card>

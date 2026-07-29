@@ -25,6 +25,7 @@ tests/
         ├── dates.test.ts          # форматирование дат и диапазонов времени
         ├── validation.test.ts     # zod-схемы форм (login/register/…)
         ├── images.test.ts         # лимиты и пути фотографий заявки
+        ├── messages.test.ts       # стадии диалога, непрочитанное, фильтр контактов
         ├── auth.test.ts           # getCurrentUser / requireProfile (Supabase + redirect замоканы)
         └── i18n/
             ├── config.test.ts       # константы, type guards, fmt()

@@ -91,7 +91,50 @@ export interface PublicProfile {
   created_at: string;
 }
 
+/**
+ * Стадия диалога (миграция 0006, функция `thread_stage`):
+ *  * `pre_order` — заявка открыта и предложение активно: контакты запрещены;
+ *  * `order`     — по паре есть заказ: контакты уже раскрыты, фильтра нет;
+ *  * `closed`    — предложение отклонено или заявка закрыта: только чтение.
+ */
+export type ThreadStage = "pre_order" | "order" | "closed";
+
+/** Диалог по паре (заявка, специалист). См. миграцию 0006. */
+export interface Conversation {
+  id: string;
+  request_id: string;
+  specialist_id: string;
+  client_id: string;
+  last_message_at: string | null;
+  last_sender_id: string | null;
+  client_last_read_at: string | null;
+  specialist_last_read_at: string | null;
+  created_at: string;
+}
+
+export interface Message {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  /** Выставляет триггер в БД: «контактов нет, но речь о них». */
+  flagged: boolean;
+  created_at: string;
+}
+
 // Составные типы с присоединёнными данными.
 export type OfferWithSpecialist = Offer & { specialist: PublicProfile | null };
 export type RequestWithClient = Request & { client: Profile };
 export type ReviewWithAuthor = Review & { author: PublicProfile | null };
+
+/**
+ * Диалог со всем, что нужно списку входящих. Собеседник — из
+ * `public_profiles`: до принятия предложения его настоящего имени
+ * и телефона знать нельзя (правило 0004).
+ */
+export type ConversationWithContext = Conversation & {
+  request: Pick<Request, "id" | "title" | "category" | "status"> | null;
+  peer: PublicProfile | null;
+  stage: ThreadStage;
+  unread: boolean;
+};

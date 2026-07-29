@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Hammer, LogOut } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { hasUnread } from "@/lib/messages";
+import type { Conversation } from "@/lib/types";
 import { getI18n } from "@/lib/i18n/server";
 import { signOut } from "@/app/(auth)/actions";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -16,6 +19,32 @@ export async function SiteHeader() {
   const isSpecialist = role === "specialist" || role === "both";
   const isClient = role === "client" || role === "both";
 
+  // Счётчик непрочитанного для пункта «Сообщения». Диалогов у пользователя
+  // немного, поэтому считаем на месте той же логикой, что и список входящих.
+  let unreadMessages = 0;
+  if (user && profile) {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("conversations")
+      .select(
+        "client_id, specialist_id, last_message_at, last_sender_id, client_last_read_at, specialist_last_read_at"
+      )
+      .or(`client_id.eq.${profile.id},specialist_id.eq.${profile.id}`)
+      .not("last_message_at", "is", null);
+
+    const rows =
+      (data as Pick<
+        Conversation,
+        | "client_id"
+        | "specialist_id"
+        | "last_message_at"
+        | "last_sender_id"
+        | "client_last_read_at"
+        | "specialist_last_read_at"
+      >[] | null) ?? [];
+    unreadMessages = rows.filter((c) => hasUnread(c, profile.id)).length;
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
@@ -27,7 +56,11 @@ export async function SiteHeader() {
         </Link>
 
         {user && profile && (
-          <HeaderNav isClient={isClient} isSpecialist={isSpecialist} />
+          <HeaderNav
+            isClient={isClient}
+            isSpecialist={isSpecialist}
+            unreadMessages={unreadMessages}
+          />
         )}
 
         <div className="flex items-center gap-2">

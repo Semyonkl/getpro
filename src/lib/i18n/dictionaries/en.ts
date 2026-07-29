@@ -31,6 +31,7 @@ const en = {
     feed: "Requests feed",
     offers: "My offers",
     orders: "Orders",
+    messages: "Messages",
     specialists: "Specialists",
   },
 
@@ -213,6 +214,38 @@ const en = {
     counterpartySpecialist: "Specialist",
     counterpartyClient: "Client",
     contactNone: "No phone number provided",
+    openChat: "Open chat",
+  },
+
+  messages: {
+    title: "Messages",
+    emptyTitle: "No conversations yet",
+    emptyDesc: "A chat opens with every offer: ask about the job before you commit.",
+    emptyActionClient: "My requests",
+    emptyActionSpecialist: "Open the requests feed",
+    peerClient: "Client",
+    peerSpecialist: "Specialist",
+    unread: "New",
+    aboutRequest: "Request: {title}",
+    requestDeleted: "Request deleted",
+    noMessagesTitle: "No messages yet",
+    noMessagesDesc: "Ask anything about the job — the other side sees it right away.",
+    placeholder: "Write a message…",
+    send: "Send",
+    sending: "Sending…",
+    privacyNotice: "Phone numbers, emails and messengers can't be shared here. Contacts open automatically once the offer is accepted.",
+    intentHint: "No need to ask for contacts — they open by themselves once the offer is accepted.",
+    contactsOpenNotice: "The offer is accepted: contact details are on the order page.",
+    goToOrder: "Go to order",
+    closedNotice: "This conversation is closed — the offer is no longer active. The history stays available.",
+    openChat: "Chat",
+    askClient: "Ask the client",
+    charsLeft: "{n} characters left",
+    stage: {
+      pre_order: "Before the order",
+      order: "Order",
+      closed: "Closed",
+    },
   },
 
   reviewForm: {
@@ -350,6 +383,11 @@ const en = {
     imageTooLarge: "“{name}” is too large — up to {size} MB per photo",
     imageType: "“{name}” is not a supported image — use JPEG, PNG, WebP or GIF",
     imageUploadFailed: "Could not upload the photos. Please try again",
+    messageEmpty: "Write something first",
+    messageTooLong: "A message can be up to {max} characters",
+    messageContacts: "Contact details can't be shared before the offer is accepted — no phone numbers, emails, links or messengers. They open automatically once you have an order.",
+    messageThreadClosed: "This conversation is closed — you can only read it",
+    contactsInText: "Remove contact details from the text — phone numbers, emails, links and messengers are shared automatically once there is an order",
   },
 };
 

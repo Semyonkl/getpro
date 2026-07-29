@@ -30,6 +30,7 @@ const he: Dictionary = {
     feed: "פיד בקשות",
     offers: "ההצעות שלי",
     orders: "הזמנות",
+    messages: "הודעות",
     specialists: "בעלי מקצוע",
   },
 
@@ -212,6 +213,38 @@ const he: Dictionary = {
     counterpartySpecialist: "בעל מקצוע",
     counterpartyClient: "לקוח",
     contactNone: "לא צוין מספר טלפון",
+    openChat: "פתיחת שיחה",
+  },
+
+  messages: {
+    title: "הודעות",
+    emptyTitle: "אין שיחות עדיין",
+    emptyDesc: "שיחה נפתחת עם כל הצעה: אפשר לברר הכול עוד לפני ההזמנה.",
+    emptyActionClient: "הבקשות שלי",
+    emptyActionSpecialist: "פתחו את פיד הבקשות",
+    peerClient: "לקוח",
+    peerSpecialist: "בעל מקצוע",
+    unread: "חדש",
+    aboutRequest: "בקשה: {title}",
+    requestDeleted: "הבקשה נמחקה",
+    noMessagesTitle: "אין הודעות עדיין",
+    noMessagesDesc: "שאלו כל דבר על העבודה — הצד השני יראה מיד.",
+    placeholder: "כתבו הודעה…",
+    send: "שליחה",
+    sending: "שולח…",
+    privacyNotice: "אסור להעביר כאן מספרי טלפון, אימייל או מסנג'רים. פרטי הקשר ייפתחו מעצמם ברגע שההצעה תתקבל.",
+    intentHint: "אין צורך לבקש פרטי קשר — הם ייפתחו מעצמם כשההצעה תתקבל.",
+    contactsOpenNotice: "ההצעה התקבלה: פרטי הקשר נמצאים בדף ההזמנה.",
+    goToOrder: "מעבר להזמנה",
+    closedNotice: "השיחה סגורה — ההצעה אינה פעילה יותר. ההיסטוריה נשארת זמינה.",
+    openChat: "שיחה",
+    askClient: "לשאול את הלקוח",
+    charsLeft: "נותרו {n} תווים",
+    stage: {
+      pre_order: "לפני ההזמנה",
+      order: "הזמנה",
+      closed: "סגורה",
+    },
   },
 
   reviewForm: {
@@ -346,6 +379,11 @@ const he: Dictionary = {
     imageTooLarge: "“{name}” גדולה מדי — עד {size} MB לתמונה",
     imageType: "“{name}” בפורמט שאינו נתמך — נדרש JPEG, PNG, WebP או GIF",
     imageUploadFailed: "העלאת התמונות נכשלה. נסו שוב",
+    messageEmpty: "כתבו קודם הודעה",
+    messageTooLong: "הודעה יכולה להכיל עד {max} תווים",
+    messageContacts: "לפני קבלת ההצעה אין להחליף פרטי קשר: לא טלפון, לא אימייל, לא קישורים ולא מסנג'רים. הם ייפתחו מעצמם כשתהיה הזמנה.",
+    messageThreadClosed: "השיחה סגורה — אפשר רק לקרוא",
+    contactsInText: "הסירו פרטי קשר מהטקסט — טלפון, אימייל, קישורים ומסנג'רים ייפתחו מעצמם כשתהיה הזמנה",
   },
 };
 
