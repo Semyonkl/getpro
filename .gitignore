@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...кроме шаблона: README и docs/environments.md велят копировать его в
+# .env.local, а под `.env*` он не попадал в репозиторий вовсе. Значений внутри
+# нет, только placeholder'ы.
+!.env.example
 
 # claude — локальные настройки с секретами (напр. SUPABASE_ACCESS_TOKEN)
 .claude/settings.local.json

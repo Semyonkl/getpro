@@ -98,15 +98,17 @@ NODE_TLS_REJECT_UNAUTHORIZED=0 npm run dev
 
 ---
 
-## Деплой на Vercel (бесплатно)
+## Деплой: staging и production
 
-1. Залейте проект в репозиторий GitHub/GitLab.
-2. На [vercel.com](https://vercel.com) → **New Project** → импортируйте репозиторий.
-3. В **Environment Variables** добавьте `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. **Deploy**. Vercel сам определит Next.js.
-5. В Supabase → **Authentication → URL Configuration** укажите ваш прод-домен в *Site URL* и *Redirect URLs*.
+Два окружения, у каждого своя база Supabase и свой проект Vercel:
 
-Каждый `git push` будет автоматически деплоить обновления.
+- **staging** — деплоится сам на каждый мерж в `main`. Здесь всё проверяется.
+- **production** — только вручную: GitHub → **Actions** → *Deploy to production*.
+  Перед деплоем прогоняется гейт (`tsc` + `eslint` + `vitest`) и запрашивается
+  подтверждение.
+
+Порядок настройки окружений, накатки миграций в прод-базу и откатов —
+в [`docs/environments.md`](docs/environments.md).
 
 ---
 
