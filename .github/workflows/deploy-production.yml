@@ -1,0 +1,131 @@
+# ============================================================================
+# Деплой в production — только руками: Actions → Deploy to production →
+# Run workflow. Автоматического триггера нет вовсе, это осознанное решение:
+# в прод уезжает то, что уже проверено на staging.
+#
+# Порядок шагов — от дешёвого к дорогому:
+#   preflight  — подтверждена ли накатка миграций в прод-базу (секунды)
+#   gate       — tsc + eslint + vitest на выбранном коммите
+#   deploy     — ждёт approve в Environment «production», затем vercel --prod
+#
+# Прод-проект Vercel НЕ подключён к git (см. docs/environments.md): собрать
+# прод можно только отсюда. Ключи и переменные окружения лежат в самом
+# Vercel-проекте, `vercel pull` забирает их — в GitHub их дублировать не надо.
+# ============================================================================
+name: Deploy to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Что деплоим: коммит, тег или ветка"
+        type: string
+        required: true
+        default: main
+      migrations_applied:
+        description: "Миграции из supabase/migrations накатаны в ПРОД-базу?"
+        type: choice
+        required: true
+        default: "нет"
+        options:
+          - "нет"
+          - "да"
+
+# Два прод-деплоя одновременно — это гонка за один и тот же алиас.
+# Не отменяем начатый: он мог уже дойти до vercel deploy.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Схема БД живёт вне кода (миграции применяются руками в SQL Editor), поэтому
+  # приложение может уехать вперёд базы. Гонять полный гейт, чтобы упасть на
+  # этом в конце, незачем — спрашиваем сразу.
+  # ---------------------------------------------------------------------------
+  preflight:
+    name: Проверка миграций
+    runs-on: ubuntu-latest
+    steps:
+      - name: Миграции подтверждены
+        if: inputs.migrations_applied != 'да'
+        run: |
+          echo "::error::Накатите миграции в прод-базу (Supabase → SQL Editor), затем запустите workflow снова, ответив «да». Чек-лист: docs/environments.md"
+          exit 1
+
+  gate:
+    needs: preflight
+    uses: ./.github/workflows/gate.yml
+    with:
+      ref: ${{ inputs.ref }}
+
+  # ---------------------------------------------------------------------------
+  # environment: production — здесь workflow встаёт и ждёт approve
+  # (Settings → Environments → production → Required reviewers).
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Сборка и деплой
+    needs: gate
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Vercel CLI
+        run: npm i -g vercel@latest
+
+      # Забирает настройки проекта и прод-переменные в .vercel/ (в .gitignore).
+      - name: Pull production env
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      # В коде переменные читаются через `!` (src/lib/supabase/*), без них
+      # сборка пройдёт, а прод отдаст 500 на первом же запросе. Ловим здесь.
+      #
+      # Вторая мина: `vercel env add` по умолчанию делает прод-переменную
+      # sensitive, а такие значения не читаются обратно вовсе — vercel pull
+      # вернёт файл без них, NEXT_PUBLIC_* впечатается в бандл как undefined,
+      # и деплой «успешно» уедет сломанным. Поэтому проверяем именно значение.
+      #
+      # Заодно печатаем, к какому проекту Supabase привязан прод: перепутанная
+      # база — самая дорогая из возможных ошибок этого деплоя.
+      - name: Check production env vars
+        run: |
+          envfile=.vercel/.env.production.local
+          test -f "$envfile" || { echo "::error::vercel pull не отдал $envfile"; exit 1; }
+          for key in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY; do
+            grep -q "^${key}=." "$envfile" || {
+              echo "::error::В Vercel-проекте (Production) нет значения $key. Если переменная заведена как sensitive — пересоздайте её с --no-sensitive: значения sensitive-переменных vercel pull не отдаёт. См. docs/environments.md"
+              exit 1
+            }
+          done
+          url=$(grep '^NEXT_PUBLIC_SUPABASE_URL=' "$envfile" | cut -d= -f2- | tr -d '"')
+          echo "### Deploy to production" >> "$GITHUB_STEP_SUMMARY"
+          echo "- ref: \`${{ inputs.ref }}\` → \`$(git rev-parse HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Supabase: \`$url\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      # --prebuilt: заливаем уже собранное, Vercel не пересобирает.
+      # URL деплоя CLI печатает в stdout.
+      - name: Deploy
+        id: deploy
+        run: |
+          url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "- deployment: $url" >> "$GITHUB_STEP_SUMMARY"

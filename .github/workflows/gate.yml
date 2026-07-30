@@ -1,0 +1,45 @@
+# ============================================================================
+# Гейт качества — тот же набор проверок, что и локальный /ship:
+# tsc --noEmit + eslint + vitest.
+#
+# Живёт отдельным workflow_call, потому что его зовут двое: CI (пул-реквесты и
+# main) и деплой в production. Один файл — значит проверки не разъедутся.
+# ============================================================================
+name: Gate
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Коммит / тег / ветка для проверки. Пусто — реф события.
+        type: string
+        required: false
+        default: ""
+
+jobs:
+  gate:
+    name: tsc + eslint + vitest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      # Node 22 — как локально (v22.17.1) и как на Vercel для Next 16.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Порядок как в /ship: типы → линт → тесты. Падает на первом же шаге.
+      - name: Types
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test

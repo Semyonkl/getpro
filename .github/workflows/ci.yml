@@ -1,0 +1,30 @@
+# ============================================================================
+# CI — гейт на пул-реквестах в main и на самом main.
+#
+# На пул-реквесте это защита: сломанный код не попадает в main, а значит и в
+# staging. На main — контрольный прогон после мержа.
+#
+# Деплой в staging делает сам Vercel по git-интеграции (Production Branch =
+# main), поэтому здесь его нет. Vercel не ждёт этот гейт — сборка staging и
+# проверки идут параллельно. Так и задумано: staging для того и существует,
+# чтобы принимать сомнительное. В production сломанное не уедет — там гейт
+# стоит на пути деплоя (deploy-production.yml).
+# ============================================================================
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Имя задано явно: из него складывается имя status check для защиты ветки —
+  # «Gate / tsc + eslint + vitest». Переименуете — поправьте и ruleset.
+  gate:
+    name: Gate
+    uses: ./.github/workflows/gate.yml
